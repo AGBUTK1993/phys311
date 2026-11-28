@@ -5,7 +5,7 @@
  */
 import { Body } from './engine/body.js';
 import { createPedestal } from './engine/pedestals.js';
-import { applyAttachmentSpring } from './engine/attachment-spring.js';
+import { createRopeFailureState,applyBreakableAttachment } from './engine/rope-failure.js';
 import { stepRigidBody } from './engine/rigid-body-integrator.js';
 import { sampleRectanglePedestalContacts } from './engine/rectangle-contact-geometry.js';
 import { resolveRectangleActiveContacts } from './engine/rectangle-contact-active-set.js';
@@ -13,6 +13,8 @@ import { correctRectanglePedestalPenetration } from './engine/rectangle-support-
 import {createPreservationState,updatePreservationState,preservationSnapshot,evaluateExperimentalDelivery} from './experimental-chamber-preservation.js';
 
 export const EXP_DT = 1 / 240;
+// Demonstration rig: shorter rope and supported starting equilibrium.
+export const EXP_ROPE_REST_LENGTH = 1.25;
 export const EXP_G = 9.81;
 export const EXP_GEARS = Object.freeze([
   Object.freeze({id:'fine',label:'Fine',horizontal:0.28,vertical:0.22,accel:1.1}),
@@ -25,11 +27,16 @@ const bounded = (v,a,b) => Math.max(a, Math.min(b,v));
 export function createExperimentalState({narrow=false,artifactProfile='stone'}={}) {
   const body = new Body({m:2, name:'Experimental stone crate'});
   body.configureGeometry({type:'rectangle',width:1.2,height:0.25});
-  body.pos.set(0,2);
+  // Static equilibrium for the symmetric, level two-rope suspension:
+  // 2*k*(railY - bodyY - restLength) = m*g.
+  // Starting at equilibrium avoids a drop onto the pedestal on Start.
+  const startRailY=3;
+  const startBodyY=startRailY-EXP_ROPE_REST_LENGTH-(body.m*EXP_G)/(2*24);
+  body.pos.set(0,startBodyY);
   const pedestal = createPedestal({id:'experiment-pedestal',x:0,topY:0.6,width:narrow?0.6:2,height:0.4});
   return {
     body,pedestal,narrow, time:0,steps:0, paused:true,error:null,
-    railX:0, railY:3, railVx:0, railVy:0, gear:'normal', rightOffset:0, tensions:[0,0], contactSteps:0,
+    railX:0, railY:3, railVx:0, railVy:0, gear:'normal', rightOffset:0, tensions:[0,0], ropes:[createRopeFailureState(32),createRopeFailureState(32)], contactSteps:0,
     lastReaction:0, impacts:0, wasInContact:false, maxPenetration:0,
     preservation:createPreservationState(artifactProfile),
     controls:{left:false,right:false,up:false,down:false}
@@ -56,8 +63,8 @@ export function stepExperimentalState(s,dt=EXP_DT) {
   b.force.y-=2.5*b.vel.y;
   b.applyTorque(-0.7*b.angularVelocity);
   const anchors=EXP_ATTACHMENTS.map((p,i)=>({x:s.railX+p.x,y:s.railY+(i===1?s.rightOffset:0)}));
-  s.tensions=EXP_ATTACHMENTS.map((p,i)=>applyAttachmentSpring(b,p,anchors[i],{
-    stiffness:24,restLength:1.55
+  s.tensions=EXP_ATTACHMENTS.map((p,i)=>applyBreakableAttachment(b,p,anchors[i],s.ropes[i],{
+    stiffness:24,restLength:EXP_ROPE_REST_LENGTH,time:s.time+dt
   }).tension);
   stepRigidBody(b,dt);
   const contacts=sampleRectanglePedestalContacts(b,s.pedestal);
@@ -96,6 +103,8 @@ export function experimentalSnapshot(s){
     angle:b.angle,omega:b.angularVelocity,railX:s.railX,railY:s.railY,
     railVx:s.railVx,railVy:s.railVy,gear:s.gear,rightOffset:s.rightOffset,
     tensionLeft:s.tensions[0],tensionRight:s.tensions[1],
+    ropes:Object.freeze(s.ropes.map(r=>Object.freeze({broken:r.broken,breakTime:r.breakTime,peakTension:r.peakTension,breakingStrength:r.breakingStrength}))),
+    ropeFailure:s.ropes.some(r=>r.broken),
     contactSteps:s.contactSteps,impacts:s.impacts,reaction:s.lastReaction,
     maxPenetration:s.maxPenetration,narrow:s.narrow,error:s.error,
     preservation:preservationSnapshot(s.preservation),

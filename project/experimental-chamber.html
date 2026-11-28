@@ -8,7 +8,7 @@
 <main>
 <section class="stage"><canvas id="expCanvas" width="1000" height="620" aria-label="Rectangular crate suspended by two spring ropes over a pedestal"></canvas></section>
 <aside><h2>Test controls</h2><p>Click <strong>Start</strong>, then use <kbd>←</kbd>/<kbd>→</kbd> to move the rail and <kbd>W</kbd>/<kbd>S</kbd> to raise/lower it. Press <kbd>Space</kbd> to pause and <kbd>G</kbd> to cycle gears. You can also use the movement buttons below. <strong>Lower the rail to land; raise it to lift the crate.</strong></p>
-<div class="buttons"><button id="expToggle">Start</button><button id="expReset">Reset</button><button id="expWidth">Use narrow pedestal</button><button id="expOffset">Raise right anchor</button><button id="expGear">Gear: Normal</button><button id="expCenter">Center rail</button></div><p id="expMode" class="mode-hint">Fine gear is useful for placing the crate carefully.</p>
+<div class="buttons"><button id="expToggle">Start</button><button id="expReset">Reset</button><button id="expWidth">Use narrow pedestal</button><button id="expOffset">Raise right anchor</button><button id="expGear">Gear: Normal</button><button id="expWornRope">Toggle worn left rope (11 N)</button><button id="expCenter">Center rail</button></div><p id="expMode" class="mode-hint">Fine gear is useful for placing the crate carefully.</p>
 <h2>Move rail (hold)</h2><div class="move-pad"><button data-exp-move="left" type="button">◀ Left</button><button data-exp-move="up" type="button">▲ Raise</button><button data-exp-move="down" type="button">▼ Lower</button><button data-exp-move="right" type="button">Right ▶</button></div><h2>Delivery objective</h2>
 <div class="objective-box" aria-label="Delivery requirements">
   <p><strong>Recover the artifact safely.</strong> Place it on the pedestal, let its movement settle, and maintain an acceptable preservation score.</p>
@@ -20,8 +20,16 @@
 <label class="profile-picker">Demonstration artifact <select id="expProfile"><option value="stone">Stone artifact</option><option value="ceramic">Ceramic vessel</option><option value="metal">Metal artifact</option></select></label>
 <div class="preservation-box"><div class="preservation-heading"><strong id="expCondition">Condition: clear</strong><strong id="expPreservationValue">100%</strong></div><progress id="expPreservationBar" max="100" value="100"></progress><p id="expImpactInfo">No significant landing impacts recorded.</p><button id="expEvaluate" type="button">Evaluate delivery</button><p id="expDelivery" role="status">Set the artifact on the pedestal and allow it to settle.</p><div id="expResult" class="delivery-result" aria-live="polite">No delivery evaluated yet.</div></div><h2>Live measurements</h2><div id="expAlert" class="exp-alert" aria-live="polite">Ready for testing.</div><div class="tension-tracks"><label>Left rope <meter id="expLeftMeter" min="0" max="45" value="0"></meter></label><label>Right rope <meter id="expRightMeter" min="0" max="45" value="0"></meter></label></div><pre id="expReadout">Ready.</pre>
 <p id="expStatus" role="status">Original gameplay is unaffected. This page runs the experimental physics only.</p>
-<h2>Validation</h2><button id="expCheck">Run batch checks</button><pre id="expChecks">Not run yet.</pre>
-<p class="caution">Model limits: ideal spring ropes, fixed frictionless top surface, discrete contacts. Tilted and edge contacts may still be unstable. No realistic rope breakage or fracture prediction; preservation scores are a configurable gameplay exposure index.</p>
+<h2>Validation</h2><button id="expCheck" type="button">Run batch checks</button><p id="expChecks" class="validation-status" role="status">Not run yet.</p>
+<p class="caution">Model limits: ideal spring ropes, fixed frictionless top surface, discrete contacts. Tilted and edge contacts may still be unstable. Ropes fail irreversibly within each attempt when their individual maximum tensions are exceeded; no detailed rope material fracture prediction; preservation scores are a configurable gameplay exposure index.</p>
 </aside></main>
+<dialog id="expCheckDialog" class="validation-dialog" aria-labelledby="expCheckTitle">
+  <div class="validation-dialog-header">
+    <div><h2 id="expCheckTitle">Physics batch results</h2><p id="expCheckSummary" role="status">Not run yet.</p></div>
+    <button type="button" id="expCheckClose">Close ✕</button>
+  </div>
+  <p class="validation-explainer">This is the Chamber 05 suite (32 checks). The full 50-check physics regression and 10 save checks run on their separate dashboards.</p>
+  <div id="expCheckGroups" class="validation-check-grid" aria-label="Chamber validation results"></div>
+</dialog>
 <script src="./advanced-progress.js"></script>
 <script type="module" src="./experimental-chamber.js"></script></body></html>

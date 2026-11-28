@@ -10,7 +10,8 @@ export function summarizeDeliveryAttempt(snapshot, {attemptNumber=1}={}) {
   if(!d.supported) reasons.push('Place the artifact on the pedestal');
   if(!d.stable) reasons.push('Allow motion to settle');
   if(p.failed) reasons.push('Preservation threshold exceeded');
-  const result=p.failed?'failed':d.eligible?'accepted':'not-ready';
+  if(snapshot.ropeFailure) reasons.push('Supporting rope failed');
+  const result=p.failed || snapshot.ropeFailure?'failed':d.eligible?'accepted':'not-ready';
   const grade=result==='accepted' ? (
     p.preservation>=95?'Exceptional':
     p.preservation>=85?'Excellent':
@@ -38,6 +39,7 @@ export function objectiveStatus(snapshot) {
     positioned: Boolean(d.supported),
     settled: Boolean(d.stable),
     preserved: !Boolean(p.failed),
+    ropesIntact: !Boolean(snapshot.ropeFailure),
     ready: Boolean(d.eligible),
   });
 }
