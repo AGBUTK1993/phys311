@@ -418,3 +418,39 @@ Phase 5E.6-B — Integrate advanced physics into the main game.
 ### Next
 Phase 5E.6-B2 — Shared completion and preservation tracking.
 
+
+## Phase 5E.6-B2 — Shared Progress and Chamber Cards
+
+**Status:** COMPLETE — November 28, 2026.
+
+### Implementation
+
+- Integrated Advanced Hoist completion records with the main
+  game's Level Select screen.
+- Added persistent best preservation, rating, and accepted
+  delivery count for Chamber 05.
+- Updated Chamber 05 to use the same card layout as the
+  four original chambers.
+- Added persistent completion tracking for Chambers 01–04.
+- Corrected Chamber 04's completion identifier to
+  `upper-gallery`.
+- Preserved existing physics and gameplay behavior.
+
+### Validation
+
+- All six browser integration checks passed.
+- Advanced Hoist completion and best score persist.
+- Chambers 01–04 retain completion after page reload.
+- Advanced chamber navigation works.
+- Save-system regression: 10/10 PASS.
+- Physics regression: 45/45 PASS.
+- No regression failures reported.
+
+### Screenshot
+
+- project/validation/screenshots/phase5E6B2_five_chamber_cards.png
+
+### Next
+
+Phase 5E.6-C — Deeper integration of advanced physics
+into the main game.

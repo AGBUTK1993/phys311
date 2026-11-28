@@ -373,3 +373,40 @@
 /* Phase 5E.6-B: advanced chamber entry in the existing chamber select. */
 .advanced-chamber-note { margin: 8px auto 16px; max-width: 560px; color: #e1d2aa; font-size: 0.85rem; line-height: 1.45; text-align: center; }
 #advanced-chamber-button { max-width: 560px; margin: 8px auto 0; display: block; width: 100%; }
+
+/* Phase 5E.6-B2 — Fifth chamber shares visual design, not tutorial click logic. */
+.advanced-hoist-card {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    border: 2px solid #a98b55;
+    border-radius: 14px;
+    background: #17363d;
+    color: #f2e4b8;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color .2s, transform .2s;
+}
+.advanced-hoist-card:hover,
+.advanced-hoist-card:focus-visible {
+    border-color: #f2d99a;
+    transform: translateY(-3px);
+}
+.advanced-hoist-card.chamber-completed { border-color: #73a997; }
+.advanced-hoist-card.chamber-completed .chamber-card-info span { color: #a4dfc4; }
+.advanced-hoist-preview {
+    background: #112c32;
+    color: #d0bc8e;
+}
+.advanced-hoist-card .chamber-card-info .advanced-chamber-detail {
+    margin: 9px 0 0;
+    font-size: .88rem;
+    color: #c6d8d2;
+}
+@media (prefers-reduced-motion: reduce) {
+    .advanced-hoist-card { transition: none; }
+}

@@ -396,8 +396,8 @@
                         </div>
                     </button>
 
-                    <button class="chamber-card" type="button" data-chamber="3" data-level-id="Upper Gallery"
-                        data-preview=""`>
+                    <button class="chamber-card" type="button" data-chamber="3" data-level-id="upper-gallery"
+                        data-preview="">
                         <div class="chamber-preview">
                             Preview coming soon
                         </div>
@@ -407,15 +407,20 @@
                             <span>Available</span>
                         </div>
                     </button>
-                </div>
-
-                <!-- Advanced physics entry, isolated until engine integration is validated. -->
-                <div class="chamber-select-footer">
-                    <button id="advanced-chamber-button" class="menu-button" type="button"
+                    <!-- Phase 5E.6-B2: the advanced chamber is a full-size card.
+                         Its dedicated class keeps the four tutorial card handlers unchanged. -->
+                    <button id="advanced-chamber-button" class="advanced-hoist-card" type="button"
                         aria-label="Open advanced two-rope physics chamber">
-                        05 — Advanced Hoist (Physics Preview)
+                        <div class="chamber-preview advanced-hoist-preview">
+                            <span>Advanced physics chamber</span>
+                        </div>
+                        <div class="chamber-card-info">
+                            <h2>05 — Advanced Hoist</h2>
+                            <p>Two ropes, rigid-body rotation, physical pedestal contact, and artifact preservation.</p>
+                            <span id="advanced-chamber-progress" aria-live="polite">Available</span>
+                            <p id="advanced-chamber-detail" class="advanced-chamber-detail">Opens the advanced physics scene.</p>
+                        </div>
                     </button>
-                    <p class="advanced-chamber-note">Two ropes, rigid-body rotation, physical pedestal contact, and artifact preservation. Advanced physics currently opens in its own game scene.</p>
                 </div>
 
                 <footer class="chamber-select-footer">
@@ -429,6 +434,7 @@
 
     <script type="module" src="./main.js"></script>
     <script type="module" src="./control-help.js"></script>
+    <script src="./advanced-progress.js"></script>
     <script src="./menu-ui.js"></script>
 </body>
 

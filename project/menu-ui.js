@@ -169,16 +169,39 @@
         enforceLevelUnlocks: false // true = only unlock next chamber after completing the previous one
     });
 
-    // Keep completion indicators synchronized with the simulation.
-    const completedChamberIds = new Set();
+    // B2 completion persistence for the ORIGINAL four chambers only.
+    // The physics engine still owns live completion events; this layer merely
+    // retains successful chamber IDs across page navigation and reloads.
+    const ORIGINAL_PROGRESS_KEY = "burial-shaft:tutorial-completions:v1";
+    const validOriginalIds = new Set([
+        "first-delivery", "return-passage", "steady-hands", "upper-gallery"
+    ]);
+    function readOriginalCompletions() {
+        try {
+            const stored = JSON.parse(localStorage.getItem(ORIGINAL_PROGRESS_KEY));
+            if (!stored || stored.version !== 1 || !Array.isArray(stored.completedIds)) return [];
+            return stored.completedIds.filter(id => validOriginalIds.has(id));
+        } catch (_) { return []; }
+    }
+    function saveOriginalCompletions() {
+        try {
+            localStorage.setItem(ORIGINAL_PROGRESS_KEY, JSON.stringify({
+                version: 1,
+                completedIds: [...completedChamberIds].filter(id => validOriginalIds.has(id))
+            }));
+        } catch (error) {
+            console.warn("Tutorial progress could not be stored:", error);
+        }
+    }
+    const completedChamberIds = new Set(readOriginalCompletions());
 
     window.addEventListener("burial:progress-updated", (event) => {
-        completedChamberIds.clear();
-
+        // Merge with the engine's in-memory records. Reloading the game
+        // must not erase previously saved tutorial completions.
         for (const id of event.detail?.completedIds || []) {
-            completedChamberIds.add(id);
+            if (validOriginalIds.has(id)) completedChamberIds.add(id);
         }
-
+        saveOriginalCompletions();
         updateChamberCards();
     });
 
@@ -286,6 +309,25 @@
             });
         }
     );
+
+    // B2: advanced progress remains independent of original four chambers.
+    function updateAdvancedProgress() {
+        const status = document.getElementById("advanced-chamber-progress");
+        const detail = document.getElementById("advanced-chamber-detail");
+        const card = document.getElementById("advanced-chamber-button");
+        if (!status || !detail || !card) return;
+        const saved = window.BurialAdvancedProgress?.load();
+        if (saved) {
+            status.textContent = "Completed ✓";
+            detail.textContent = `Best preservation: ${saved.best.preservation.toFixed(1)}% (${saved.best.grade}) · ${saved.completions} accepted deliver${saved.completions === 1 ? "y" : "ies"}.`;
+        } else {
+            status.textContent = "Available";
+            detail.textContent = "Opens the advanced physics scene.";
+        }
+        card.classList.toggle("chamber-completed", Boolean(saved));
+    }
+    updateAdvancedProgress();
+    window.addEventListener("pageshow", updateAdvancedProgress);
 
     // Phase 5E.6-B: open advanced physics from the real level-select menu.
     // Keep its simulation isolated until the integration regression suite is expanded.
