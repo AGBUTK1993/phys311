@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Burial Shaft — 5E.7 Integration Audit</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,Segoe UI,sans-serif;background:#111b24;color:#e8edf2}body{margin:0;padding:clamp(14px,3vw,36px)}main{max-width:1200px;margin:auto}h1{font-size:1.7rem}p{color:#b9c8d6}button{background:#d6b87a;color:#19202a;border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer}a{color:#e0c88c}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:10px;border-bottom:1px solid #30404f;text-align:left}th{color:#aebdcc}td:first-child{font-weight:700}.pass{color:#84e0ac}.fail{color:#ffaaa3}.note{color:#b9c8d6}.panel{padding:16px;border:1px solid #344451;border-radius:12px;margin:18px 0;background:#16232d}.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.count{font-size:1.25rem;font-weight:700}small{color:#b9c8d6}code{color:#e8cc8c}#result{overflow-x:auto}
+</style></head><body><main>
+<h1>Phase 5E.7 — Integration Architecture Audit</h1>
+<p>Checks that the currently installed game still exposes the expected wiring between the original chambers, Advanced Hoist, saving, reset, and physics test pages. These are <strong>architecture checks</strong>, not a substitute for the 58 physics or 10 save tests. No save data is changed.</p>
+<div class="panel toolbar"><button id="run">Run architecture audit</button><a href="./physics-test-runner.html" target="_blank" rel="noopener">Physics tests</a><a href="./advanced-progress-tests.html" target="_blank" rel="noopener">Save tests</a><a href="./index.html" target="_blank" rel="noopener">Main game</a><span id="status" class="count" aria-live="polite">Not run</span></div>
+<div id="result" class="panel"><table><thead><tr><th>Result</th><th>Integration contract</th><th>Evidence / details</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="panel"><strong>Known gaps (not failures in this audit)</strong><p>Chambers 01–04 use the original suspension physics; Chamber 05 uses a separate advanced rigid-body simulation. The advanced contact model has an immovable frictionless horizontal surface, ideal massless linear-spring ropes, and a gameplay exposure score rather than physical fracture. Dedicated friction and tipping modules exist but are not part of the Chamber 05 stepping loop. These are tracked in <code>INTEGRATION_AUDIT_5E7.md</code> and the physics backlog.</p></div>
+<script type="module">
+const specs=[
+ ['Main-game chamber markup','index.html',s=>s.includes('advanced-game-shell')&&s.includes('upper-gallery')],
+ ['Original suspension world','scenes.js',s=>s.includes('createSuspensionScene')],
+ ['Four tutorial definitions','lift-levels.js',s=>['first-delivery','return-passage','steady-hands','upper-gallery'].every(x=>s.includes(x))],
+ ['Tutorial completion and measurements','main.js',s=>s.includes('completedLiftLevels')&&s.includes('BurialTutorialResults')],
+ ['Persistent tutorial-results module','tutorial-results.js',s=>s.includes('burial-shaft:tutorial-delivery-results:v1')&&s.includes('saveDelivered')],
+ ['Advanced progress module','advanced-progress.js',s=>s.includes('saveAccepted')],
+ ['Chamber cards display advanced results','menu-ui.js',s=>s.includes('best.preservation')],
+ ['Embedded advanced shell','advanced-game-shell.js',s=>s.includes('advanced-game-frame')&&s.includes('experimental-chamber.html?embedded=1')],
+ ['Advanced physics integrator','experimental-chamber-physics.js',s=>s.includes('stepRigidBody')&&s.includes('resolveRectangleActiveContacts')],
+ ['Two breakable rope attachments','experimental-chamber-physics.js',s=>s.includes('applyBreakableAttachment')&&s.includes('createRopeFailureState')],
+ ['Contact-driven preservation','experimental-chamber-preservation.js',s=>s.includes('updateContactEventTracker')&&s.includes('recordArtifactImpact')],
+ ['Advanced delivery saving','experimental-chamber.js',s=>s.includes('saveAccepted')&&s.includes('burial:advanced-delivery-saved')],
+ ['Full progress reset has confirmation','reset-progress.js',s=>s.includes('window.confirm')&&s.includes('removeItem')],
+ ['Reset clears exactly the three owned records','reset-progress.js',s=>['tutorial-completions:v1','tutorial-delivery-results:v1','advanced-hoist:v1'].every(x=>s.includes(x))],
+ ['Physics regression suite present','physics-test-suite.js',s=>s.includes('runPhysicsTestSuite')],
+ ['Progress regression suite present','advanced-progress-tests.js',s=>s.length>100]
+];
+const rows=document.querySelector('#rows');
+async function run(){rows.replaceChildren();document.querySelector('#status').textContent='Running…';const cache=new Map();let passed=0;
+ for(const [label,file,fn] of specs){let ok=false, detail='';try{if(!cache.has(file)){const res=await fetch('./'+file,{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);cache.set(file,await res.text());}ok=!!fn(cache.get(file));detail=ok?'Required module / integration markers found':'Expected source markers not found — inspect file and implementation';}catch(e){detail=String(e)}
+ const tr=document.createElement('tr');for(const [v,cl] of [[ok?'PASS':'REVIEW',ok?'pass':'fail'],[label,''],[`${file}: ${detail}`,'note']]){const td=document.createElement('td');td.textContent=v;td.className=cl;tr.append(td)}rows.append(tr);if(ok)passed++;
+ }document.querySelector('#status').textContent=`${passed}/${specs.length} architecture checks passed`;
+}
+document.querySelector('#run').addEventListener('click',run);
+</script></main></body></html>
