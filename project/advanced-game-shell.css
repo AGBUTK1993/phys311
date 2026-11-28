@@ -1,0 +1,25 @@
+/* Phase 5E.6-C: isolate the advanced gameplay without changing physics. */
+.advanced-game-shell[hidden] { display:none !important; }
+.advanced-game-shell {
+  position:fixed; inset:0; z-index:5000;
+  display:flex; flex-direction:column;
+  background:#081b20; color:#f4e2b9; font-family:Arial,sans-serif;
+}
+.advanced-game-toolbar {
+  flex:0 0 auto; min-height:58px; display:flex; gap:16px;
+  align-items:center; padding:9px clamp(12px,2vw,30px);
+  background:#102e35; border-bottom:1px solid #b38b4e;
+}
+.advanced-game-toolbar strong {font-size:clamp(15px,1.6vw,21px)}
+#advanced-game-save-status {flex:1;font-size:13px;color:#b7d6c7}
+#advanced-game-return {
+  border:1px solid #d4a65b; border-radius:8px; background:#244950;
+  color:#f9e6c1; cursor:pointer; padding:10px 13px;
+}
+#advanced-game-return:hover,#advanced-game-return:focus-visible {background:#37636a}
+#advanced-game-frame {flex:1; min-height:0; width:100%; border:0; background:#081b20}
+@media (max-width:650px) {
+  .advanced-game-toolbar {flex-wrap:wrap}
+  #advanced-game-save-status{display:none}
+  #advanced-game-return{margin-left:auto}
+}

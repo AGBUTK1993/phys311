@@ -454,3 +454,40 @@ Phase 5E.6-B2 — Shared completion and preservation tracking.
 
 Phase 5E.6-C — Deeper integration of advanced physics
 into the main game.
+
+
+## Phase 5E.6-C1 — Embedded Advanced Chamber
+
+**Status:** COMPLETE — November 28, 2026.
+
+### Implementation
+
+- Embedded Advanced Hoist directly into the main game's interface.
+- Preserved the existing advanced rigid-body and two-rope physics.
+- Added in-game navigation back to Chamber Select.
+- Connected successful delivery notifications to the main game.
+- Retained persistent completion and best-preservation tracking.
+- Preserved the original four chambers.
+
+### Validation
+
+- All six browser integration checks passed.
+- Advanced Hoist launches within index.html.
+- Physical pedestal contact and delivery evaluation work.
+- Successful delivery showed 87.3% preservation.
+- Previous 100.0% best preservation remained saved.
+- Four accepted deliveries displayed correctly.
+- Return navigation preserved Chamber 05 completion.
+- Automated regression suites: 55/55 PASS.
+
+### Screenshots
+
+- project/validation/screenshots/phase5E6C1_advanced_in_game.png
+- project/validation/screenshots/phase5E6C1_returned_progress.png
+
+### Remaining Work
+
+- Complete deeper integration between the advanced and original
+  gameplay systems.
+- Retain the validated advanced physics capabilities.
+- Perform full integration and regression review in Phase 5E.7.

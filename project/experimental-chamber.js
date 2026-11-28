@@ -1,3 +1,11 @@
+// Embedded-game navigation: the full standalone page remains usable unchanged.
+if(window.parent!==window){
+  document.documentElement.classList.add('embedded-advanced-chamber');
+  document.querySelector('header a[href*="index.html"]')?.addEventListener('click',event=>{
+    event.preventDefault();
+    window.parent.postMessage({type:'burial:advanced-return',version:1},window.location.origin);
+  });
+}
 import {createExperimentalState,stepExperimentalState,experimentalSnapshot,EXP_DT,EXP_ATTACHMENTS,EXP_GEARS} from './experimental-chamber-physics.js';
 import {runExperimentalChecks} from './experimental-chamber-checks.js';
 import {summarizeDeliveryAttempt,objectiveStatus} from './experimental-chamber-objectives.js';
@@ -67,7 +75,7 @@ $('expWidth').onclick=()=>{state.narrow=!state.narrow;reset()};
 $('expOffset').onclick=()=>{state.rightOffset=state.rightOffset?0:0.1;notice=state.rightOffset?'Right anchor raised 0.10 m. Watch for rotation.':'Anchor heights leveled.'};
 $('expGear').onclick=cycleGear;
 $('expProfile').onchange=()=>{attemptNumber=1;reset()};
-$('expEvaluate').onclick=()=>{lastResult=summarizeDeliveryAttempt(experimentalSnapshot(state),{attemptNumber});$('expDelivery').textContent=lastResult.message;const panel=$('expResult');panel.className='delivery-result'+(lastResult.result==='accepted'?' accepted':lastResult.result==='failed'?' failed':'');panel.textContent=`Attempt ${lastResult.attemptNumber} | ${lastResult.result.toUpperCase()} | Preservation ${lastResult.preservation.toFixed(1)}% | Recorded impacts ${lastResult.impacts} | Time ${lastResult.time.toFixed(1)} s${lastResult.grade?' | Rating: '+lastResult.grade:''}`;if(lastResult.result==='accepted'){const saved=window.BurialAdvancedProgress?.saveAccepted(lastResult);if(saved && !saved.saved){console.warn('Advanced Hoist progress could not be saved:',saved.reason);$('expStatus').textContent='Delivery accepted, but browser progress storage is unavailable.';}state.paused=true;clearControls();accumulator=0;$('expStatus').textContent=saved?.saved ? 'Delivery accepted and saved to chamber progress. Choose Retry attempt or Reset to replay.' : 'Delivery accepted. Browser progress could not be saved; retry or check storage permissions.'}};
+$('expEvaluate').onclick=()=>{lastResult=summarizeDeliveryAttempt(experimentalSnapshot(state),{attemptNumber});$('expDelivery').textContent=lastResult.message;const panel=$('expResult');panel.className='delivery-result'+(lastResult.result==='accepted'?' accepted':lastResult.result==='failed'?' failed':'');panel.textContent=`Attempt ${lastResult.attemptNumber} | ${lastResult.result.toUpperCase()} | Preservation ${lastResult.preservation.toFixed(1)}% | Recorded impacts ${lastResult.impacts} | Time ${lastResult.time.toFixed(1)} s${lastResult.grade?' | Rating: '+lastResult.grade:''}`;if(lastResult.result==='accepted'){const saved=window.BurialAdvancedProgress?.saveAccepted(lastResult);if(saved?.saved && window.parent!==window){window.parent.postMessage({type:'burial:advanced-delivery-saved',version:1},window.location.origin);}if(saved && !saved.saved){console.warn('Advanced Hoist progress could not be saved:',saved.reason);$('expStatus').textContent='Delivery accepted, but browser progress storage is unavailable.';}state.paused=true;clearControls();accumulator=0;$('expStatus').textContent=saved?.saved ? 'Delivery accepted and saved to chamber progress. Choose Retry attempt or Reset to replay.' : 'Delivery accepted. Browser progress could not be saved; retry or check storage permissions.'}};
 $('expCenter').onclick=()=>{state.railX=0;state.railVx=0;state.controls.left=false;state.controls.right=false;notice='Rail centered; crate motion continues naturally.'};
 $('expCheck').onclick=()=>{const report=runExperimentalChecks();console.table(report.checks);$('expChecks').textContent=report.checks.map(x=>`${x.pass?'PASS':'FAIL'}  ${x.test}`).join('\n')+`\n\n${report.passed?'BATCH PASS':'BATCH FAIL'}`};
 const keys={ArrowLeft:'left',ArrowRight:'right',KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',ArrowUp:'up',ArrowDown:'down'};

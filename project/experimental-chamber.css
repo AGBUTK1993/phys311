@@ -7,3 +7,7 @@
 .profile-picker{font-size:13px;display:grid;gap:7px}.profile-picker select{background:#173a40;color:#f1deb8;border:1px solid #bc9557;border-radius:5px;padding:9px;font:inherit}.preservation-box{border:1px solid #537772;border-radius:8px;padding:10px;margin:10px 0;background:#0d272e}.preservation-heading{display:flex;justify-content:space-between;gap:8px;font-size:13px}.preservation-box progress{width:100%;height:18px;margin-top:8px;accent-color:#4caa91}.preservation-box p{font-size:12px;margin:8px 0}.preservation-box button{width:100%}.preservation-box.critical{border-color:#ba5f4c}.preservation-box.caution{border-color:#bf9c57}
 
 .objective-box,.delivery-result{border:1px solid #56786d;background:#102e33;border-radius:7px;padding:10px;margin:8px 0}.objective-box p{margin:5px 0 10px}.objective-status{font-size:12px;line-height:1.7}.objective-status span{display:block}.objective-status .ok{color:#a4e3bf}.objective-status .no{color:#f5c492}.delivery-result{font-size:12px;line-height:1.6}.delivery-result.accepted{border-color:#55ad89;background:#183b32}.delivery-result.failed{border-color:#c37458;background:#432c2a}
+
+/* Main-game embedded mode: remove duplicate outer navigation bar. */
+.embedded-advanced-chamber body > header { display:none; }
+.embedded-advanced-chamber main { padding:12px; max-width:none; }

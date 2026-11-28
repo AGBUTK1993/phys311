@@ -432,6 +432,21 @@
         </section>
     </div>
 
+    <!-- 5E.6-C: Advanced Hoist runs in the main game's full-window shell.
+         The iframe retains the full independently validated physics engine. -->
+    <section id="advanced-game-shell" class="advanced-game-shell" hidden
+             aria-label="Advanced Hoist gameplay">
+        <header class="advanced-game-toolbar">
+            <strong>05 — Advanced Hoist</strong>
+            <span id="advanced-game-save-status" role="status" aria-live="polite">Two-rope rigid-body chamber</span>
+            <button id="advanced-game-return" type="button">Back to Chamber Select</button>
+        </header>
+        <iframe id="advanced-game-frame" title="Advanced Hoist two-rope physics gameplay"
+                loading="eager" allow="fullscreen"></iframe>
+    </section>
+    <link rel="stylesheet" href="./advanced-game-shell.css">
+    <script src="./advanced-game-shell.js" defer></script>
+
     <script type="module" src="./main.js"></script>
     <script type="module" src="./control-help.js"></script>
     <script src="./advanced-progress.js"></script>

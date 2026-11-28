@@ -328,13 +328,14 @@
     }
     updateAdvancedProgress();
     window.addEventListener("pageshow", updateAdvancedProgress);
+    window.addEventListener("burial:advanced-progress-changed", updateAdvancedProgress);
 
     // Phase 5E.6-B: open advanced physics from the real level-select menu.
     // Keep its simulation isolated until the integration regression suite is expanded.
     const advancedChamberButton = document.getElementById("advanced-chamber-button");
     if (advancedChamberButton) {
         advancedChamberButton.addEventListener("click", () => {
-            window.location.assign("./experimental-chamber.html?from=chambers");
+            window.dispatchEvent(new Event("burial:open-advanced-chamber"));
         });
     }
 
