@@ -247,8 +247,33 @@
                 "chamber-locked",
                 !unlocked
             );
+
+            // Report measured tutorial performance without presenting it as
+            // artifact preservation (which exists only in Advanced Hoist).
+            const info = card.querySelector(".chamber-card-info");
+            let detail = info?.querySelector(".tutorial-delivery-detail");
+            const saved = window.BurialTutorialResults?.load()?.chambers?.[card.dataset.levelId];
+            if (saved && info) {
+                if (!detail) {
+                    detail = document.createElement("p");
+                    detail.className = "tutorial-delivery-detail";
+                    detail.style.margin = "0.5rem 0 0";
+                    detail.style.fontSize = "0.85rem";
+                    detail.style.lineHeight = "1.45";
+                    info.append(detail);
+                }
+                detail.textContent = `Fastest delivery: ${saved.best.time.toFixed(1)} s · ` +
+                    `${saved.deliveries} deliver${saved.deliveries === 1 ? "y" : "ies"} · ` +
+                    `Latest peak tension: ${saved.latest.peakTension.toFixed(1)} N · ` +
+                    `Maximum swing: ${saved.latest.maxSwingDegrees.toFixed(1)}°`;
+            } else if (detail) {
+                detail.remove();
+            }
         });
     }
+
+    // Refresh only the result display when a new measured delivery is saved.
+    window.addEventListener("burial:tutorial-results-changed", updateChamberCards);
 
     // Initialize the cards before progress has been reported.
     updateChamberCards();

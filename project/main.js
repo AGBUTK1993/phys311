@@ -496,6 +496,22 @@ function reportAttemptOutcome(outcome) {
             attemptMetrics.maxSwingDegrees.toFixed(2)
     });
     console.groupEnd();
+
+    // The tutorial model reports measured swing, tension and elapsed time.
+    // It does NOT award a preservation percentage or invent a damage grade.
+    if (outcome === "Delivered" && world?.liftLevel) {
+        const result = window.BurialTutorialResults?.saveDelivered({
+            chamberId: world.liftLevel.id,
+            time: attemptMetrics.simulatedTime,
+            peakTension: attemptMetrics.peakTension,
+            maxSwingDegrees: attemptMetrics.maxSwingDegrees
+        });
+        if (result?.saved) {
+            window.dispatchEvent(new Event("burial:tutorial-results-changed"));
+        } else if (result && !result.saved) {
+            console.warn("Tutorial delivery measurements were not saved:", result.reason);
+        }
+    }
 }
 
 const stats = {

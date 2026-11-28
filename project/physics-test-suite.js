@@ -54,6 +54,65 @@ export function runPhysicsTestSuite(){
       suites.push(Object.freeze({group,name,pass:pass===true,actual:String(actual??''),expected:String(expected??'')}));
     }catch(error){suites.push(Object.freeze({group,name,pass:false,actual:`EXCEPTION: ${error.message}`,expected:'No exception'}));}
   };
+  // C3: Tutorial result persistence, in isolated in-memory storage.
+  // Never read or overwrite the player's actual localStorage.
+  const ledger=window.BurialTutorialResults;
+  function fakeStorage(){
+    const values=new Map();
+    return {getItem:k=>values.has(k)?values.get(k):null,
+      setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
+  }
+  const sample=(chamberId,time,peakTension=12,maxSwingDegrees=8)=>
+    ({chamberId,time,peakTension,maxSwingDegrees});
+  add('Tutorial results','Results module available',()=>({pass:!!ledger,actual:Boolean(ledger),expected:true}));
+  if(ledger){
+    add('Tutorial results','First successful delivery recorded',()=>{
+      const store=fakeStorage(),r=ledger.record(sample('first-delivery',12),store),read=ledger.read(store);
+      return {pass:r.saved&&read.chambers['first-delivery'].deliveries===1,
+        actual:read?.chambers['first-delivery']?.deliveries,expected:1};
+    });
+    add('Tutorial results','Faster delivery becomes personal best',()=>{
+      const store=fakeStorage();ledger.record(sample('first-delivery',20),store);
+      ledger.record(sample('first-delivery',11),store);
+      const entry=ledger.read(store).chambers['first-delivery'];
+      return {pass:entry.deliveries===2&&entry.best.time===11,
+        actual:`${entry.deliveries} deliveries, ${entry.best.time} s`,expected:'2 deliveries, 11 s'};
+    });
+    add('Tutorial results','Slower delivery does not erase best',()=>{
+      const store=fakeStorage();ledger.record(sample('first-delivery',10),store);
+      ledger.record(sample('first-delivery',30,14),store);
+      const e=ledger.read(store).chambers['first-delivery'];
+      return {pass:e.best.time===10&&e.latest.time===30&&e.deliveries===2,
+        actual:`best=${e.best.time}, latest=${e.latest.time}`,expected:'best=10, latest=30'};
+    });
+    add('Tutorial results','Chambers retain independent histories',()=>{
+      const store=fakeStorage();ledger.record(sample('first-delivery',10),store);
+      ledger.record(sample('upper-gallery',25),store);
+      const entries=ledger.read(store).chambers;
+      return {pass:Object.keys(entries).length===2&&entries['upper-gallery'].best.time===25,
+        actual:Object.keys(entries).join(', '),expected:'2 distinct chamber IDs'};
+    });
+    add('Tutorial results','Invalid or failed attempts rejected',()=>{
+      const store=fakeStorage(),bad=[sample('made-up',10),sample('first-delivery',-1),
+        sample('first-delivery',NaN),sample('first-delivery',3,-2),sample('first-delivery',3,4,400)];
+      const denied=bad.every(a=>!ledger.record(a,store).saved);
+      return {pass:denied&&ledger.read(store)===null,actual:denied,expected:true};
+    });
+    add('Tutorial results','Saved snapshots immutable',()=>{
+      const store=fakeStorage();ledger.record(sample('first-delivery',12),store);
+      const x=ledger.read(store);const entry=x.chambers['first-delivery'];
+      return {pass:Object.isFrozen(x)&&Object.isFrozen(x.chambers)&&
+        Object.isFrozen(entry)&&Object.isFrozen(entry.best),actual:'frozen record',expected:'frozen record'};
+    });
+    add('Tutorial results','Does not modify advanced or completion storage',()=>{
+      const store=fakeStorage();store.setItem('burial-shaft:advanced-hoist:v1','ADVANCED');
+      store.setItem('burial-shaft:tutorial-completions:v1','TUTORIAL');
+      ledger.record(sample('first-delivery',12),store);
+      return {pass:store.getItem('burial-shaft:advanced-hoist:v1')==='ADVANCED'&&
+        store.getItem('burial-shaft:tutorial-completions:v1')==='TUTORIAL',
+        actual:'both keys unchanged',expected:'both keys unchanged'};
+    });
+  }
   // The existing 32-item batch suite is retained verbatim as the canonical gameplay regression.
   try{
     const prior=runExperimentalChecks();

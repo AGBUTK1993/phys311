@@ -20,7 +20,15 @@
 <label class="profile-picker">Demonstration artifact <select id="expProfile"><option value="stone">Stone artifact</option><option value="ceramic">Ceramic vessel</option><option value="metal">Metal artifact</option></select></label>
 <div class="preservation-box"><div class="preservation-heading"><strong id="expCondition">Condition: clear</strong><strong id="expPreservationValue">100%</strong></div><progress id="expPreservationBar" max="100" value="100"></progress><p id="expImpactInfo">No significant landing impacts recorded.</p><button id="expEvaluate" type="button">Evaluate delivery</button><p id="expDelivery" role="status">Set the artifact on the pedestal and allow it to settle.</p><div id="expResult" class="delivery-result" aria-live="polite">No delivery evaluated yet.</div></div><h2>Live measurements</h2><div id="expAlert" class="exp-alert" aria-live="polite">Ready for testing.</div><div class="tension-tracks"><label>Left rope <meter id="expLeftMeter" min="0" max="45" value="0"></meter></label><label>Right rope <meter id="expRightMeter" min="0" max="45" value="0"></meter></label></div><pre id="expReadout">Ready.</pre>
 <p id="expStatus" role="status">Original gameplay is unaffected. This page runs the experimental physics only.</p>
-<h2>Validation</h2><button id="expCheck" type="button">Run batch checks</button><p id="expChecks" class="validation-status" role="status">Not run yet.</p>
+<h2>Validation</h2>
+<button id="expCheck" type="button">Run batch checks</button>
+<p id="expChecks" class="validation-status" role="status">Not run yet.</p>
+<section class="test-dashboard-links" aria-label="Automated test dashboards">
+  <h3>Testing dashboards</h3>
+  <a href="./physics-test-runner.html" target="_blank" rel="noopener noreferrer" class="test-dashboard-link">Physics regression (58 checks) ↗</a>
+  <a href="./advanced-progress-tests.html" target="_blank" rel="noopener noreferrer" class="test-dashboard-link">Saved-progress tests (10 checks) ↗</a>
+  <p>Opens in a new tab, so your chamber stays where you left it. Chamber checks (32) use the button above.</p>
+</section>
 <p class="caution">Model limits: ideal spring ropes, fixed frictionless top surface, discrete contacts. Tilted and edge contacts may still be unstable. Ropes fail irreversibly within each attempt when their individual maximum tensions are exceeded; no detailed rope material fracture prediction; preservation scores are a configurable gameplay exposure index.</p>
 </aside></main>
 <dialog id="expCheckDialog" class="validation-dialog" aria-labelledby="expCheckTitle">
