@@ -1,0 +1,105 @@
+[
+  {
+    "id": "demo07",
+    "title": "Pendulum Motion and Damping",
+    "slug": "Foundational 01",
+    "url": "demo07/pendulum-demo.html",
+    "symbol": "\u25c9",
+    "description": "The original suspension engine: gravity, damping and tension",
+    "chambers": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "chapter": 5,
+    "group": "Oscillations",
+    "new": true
+  },
+  {
+    "id": "demo08",
+    "title": "Rigid-Body Forces and Torque",
+    "slug": "Foundational 02",
+    "url": "demo08/rigid-body-demo.html",
+    "symbol": "\u21bb",
+    "description": "Newton's second law, torque, inertia and rotation",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Rigid Bodies",
+    "new": true
+  },
+  {
+    "id": "demo01",
+    "title": "Nonuniform Mass Distributions",
+    "slug": "G01",
+    "url": "demo01/g01-mass-demo.html",
+    "symbol": "\u2696",
+    "description": "Off-center center of mass, inertia and torque",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Rigid Bodies"
+  },
+  {
+    "id": "demo02",
+    "title": "Compound Artifact Loads",
+    "slug": "G02",
+    "url": "demo02/g02-compound-demo.html",
+    "symbol": "\ud83c\udffa",
+    "description": "Multiple secured jars and combined inertia",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Rigid Bodies"
+  },
+  {
+    "id": "demo03",
+    "title": "Cargo Stability",
+    "slug": "G03",
+    "url": "demo03/g03-cargo-demo.html",
+    "symbol": "\u25b1",
+    "description": "Inclines, static friction and sliding cargo",
+    "chambers": [
+      5
+    ],
+    "chapter": 4,
+    "group": "Energy and Work"
+  },
+  {
+    "id": "demo04",
+    "title": "Rope Material Mechanics",
+    "slug": "G04",
+    "url": "demo04/g04-rope-demo.html",
+    "symbol": "\u3030",
+    "description": "Elasticity, damping and material strength",
+    "chambers": [],
+    "chapter": 16,
+    "group": "Continuum Mechanics"
+  },
+  {
+    "id": "demo05",
+    "title": "Distributed-Mass Rope",
+    "slug": "G05",
+    "url": "demo05/g05-rope-demo.html",
+    "symbol": "\u26d3",
+    "description": "Segment inertia, gravity and nonuniform tension",
+    "chambers": [],
+    "chapter": 16,
+    "group": "Continuum Mechanics"
+  },
+  {
+    "id": "demo06",
+    "title": "Dynamic Winch",
+    "slug": "G06",
+    "url": "demo06/g06-winch-demo.html",
+    "symbol": "\u2699",
+    "description": "Motor torque, drum rotation and effective inertia",
+    "chambers": [],
+    "chapter": 10,
+    "group": "Rigid Bodies"
+  }
+]

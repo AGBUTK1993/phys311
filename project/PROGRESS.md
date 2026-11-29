@@ -786,3 +786,29 @@ The demonstration sources and their standalone tests now live under `demos/demo0
 ### Next
 Phase 5G06.6 — Foundational Physics Laboratory.
 Phase 5G07 — Pulley dynamics and mechanical advantage.
+
+
+## Phase 5G06.6-B — Continuous Playback and Rigid Bodies
+
+**Status:** VALIDATED — November 28, 2026
+
+### Implementation
+- Added continuous playback to the pendulum laboratory.
+- Added live parameter adjustment during playback.
+- Added Foundational 02: Rigid-Body Forces and Torque.
+- Added timed and continuous rigid-body simulations.
+- Added interactive equations beneath the demonstration.
+- Added automated physics checks displayed in a modal.
+
+### Validation
+- Pendulum physics checks: 10/10 PASS.
+- Rigid-body physics checks: 14/14 PASS.
+- Continuous playback and live controls verified.
+- Laboratory navigation verified.
+
+### Evidence
+- project/validation/screenshots/phase5G066B_rigid_body.png
+- project/validation/screenshots/phase5G066B_rigid_body_checks.png
+
+### Next
+Phase 5G06.6-C — Contact Mechanics.
