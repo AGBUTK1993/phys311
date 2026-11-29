@@ -812,3 +812,30 @@ Phase 5G07 — Pulley dynamics and mechanical advantage.
 
 ### Next
 Phase 5G06.6-C — Contact Mechanics.
+
+
+## Phase 5G06.6-C — Contact Mechanics Laboratory
+
+**Status:** VALIDATED — November 28, 2026
+
+### Implementation
+- Added Foundational 03: Contact, Impact & Restitution.
+- Reused existing pedestal contact and impulse solvers.
+- Added timed and continuous animated playback.
+- Added live adjustment of physical parameters.
+- Added interactive equations beneath the simulation.
+- Added automated physics checks in a results dialog.
+
+### Validation
+- Contact physics checks: 16/16 PASS.
+- Animated impact and rebound behavior verified.
+- Continuous playback and live controls verified.
+- Existing laboratory functionality preserved.
+
+### Evidence
+- project/validation/screenshots/phase5G066C_contact.png
+- project/validation/screenshots/phase5G066C_contact_checks.png
+
+### Next
+Phase 5G06.6-D — Friction and Stability Laboratory.
+

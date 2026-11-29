@@ -31,6 +31,20 @@
     "new": true
   },
   {
+    "id": "demo09",
+    "title": "Contact, Impact & Restitution",
+    "slug": "Foundational 03",
+    "url": "demo09/contact-demo.html",
+    "symbol": "\u25c9",
+    "description": "Finite pedestal contact, collision impulse and rebound",
+    "chambers": [
+      5
+    ],
+    "chapter": 4,
+    "group": "Energy and Work",
+    "new": true
+  },
+  {
     "id": "demo01",
     "title": "Nonuniform Mass Distributions",
     "slug": "G01",
