@@ -839,3 +839,33 @@ Phase 5G06.6-C — Contact Mechanics.
 ### Next
 Phase 5G06.6-D — Friction and Stability Laboratory.
 
+
+## Phase L01 — Dynamic Lifting-System Coupling
+
+**Status:** VALIDATED — November 29, 2026
+
+### Implementation
+- Integrated distributed-mass rope dynamics into
+  the experimental lifting system.
+- Coupled rope endpoint forces to the winch and artifact.
+- Added moving rope segments with independent inertia.
+- Retained the quasi-static rope model for comparison.
+- Preserved motor control, holding brake, and rope failure.
+
+### Validation
+- Integration regression: 24/24 PASS.
+- Dynamic lifting checks: 16/16 PASS.
+- Total integration checks: 40/40 PASS.
+- Raise, hold, lower, and restart controls verified.
+- Original chamber functionality verified.
+
+### Limitations
+- Coupling uses a staggered numerical scheme.
+- Rope wrapping and slipping remain outside the model.
+- Full cargo/contact coupling remains incomplete.
+
+### Evidence
+- validation/screenshots/phase_L01_distributed_lifting_40_checks.png
+
+### Next
+Phase L02 — Cargo, Platform, and Contact Coupling.

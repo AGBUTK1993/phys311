@@ -2,20 +2,31 @@ import {computeMassDistribution,createDistributedBody,designPointToBodyLocal} fr
 import {stepRigidBody} from '../../engine/rigid-body-integrator.js';
 const $=id=>document.getElementById(id);
 const cvs=$('scene'),ctx=cvs.getContext('2d'),massInput=$('mass'),xInput=$('xpos');
-let data,body,t=0,playing=false,prev=0,acc=0;
+let data,body,t=0,playing=false,prev=0,acc=0,continuous=false;
 const fixedDt=1/240;
 function fmt(n,d=3){return Number(n).toFixed(d);}
-function renderData(){
+function renderData(preserve=false){
+  const former=preserve&&continuous&&body?{body,data,t,playing,continuous}:null;
   data=computeMassDistribution({substrate:{width:2,height:1,mass:4},inclusions:Number(massInput.value)>0?[{name:'Denser inclusion',mass:Number(massInput.value),x:Number(xInput.value),y:0}]:[]});
   body=createDistributedBody(data,{x:0,y:0,name:'Demonstration artifact'});
-  t=0;acc=0;playing=false;
+  t=0;acc=0;playing=false;continuous=false;
+  if(former){
+    const old=former.body, dx=data.com.x-former.data.com.x,dy=data.com.y-former.data.com.y;
+    body.pos.x=old.pos.x+Math.cos(old.angle)*dx-Math.sin(old.angle)*dy;
+    body.pos.y=old.pos.y+Math.sin(old.angle)*dx+Math.cos(old.angle)*dy;
+    body.vel.x=old.vel.x*former.data.mass/data.mass;
+    body.vel.y=old.vel.y*former.data.mass/data.mass;
+    body.angle=old.angle;
+    body.angularVelocity=old.angularVelocity*former.data.inertia/data.inertia;
+    t=former.t;playing=former.playing;continuous=former.continuous;
+  }
   $('loadmass').textContent=fmt(massInput.value,1)+' kg';$('loadx').textContent=fmt(xInput.value,2)+' m';
   $('total').textContent=fmt(data.mass,2)+' kg';$('com').textContent=fmt(data.com.x,3)+' m';
   $('moment').textContent=fmt(data.inertia,3)+' kg·m²';
   const torque=-data.com.x*12;
   $('torque').textContent=fmt(torque,3)+' N·m';
   $('alpha').textContent=fmt(torque/data.inertia,3)+' rad/s²';
-  $('status').textContent='Ready — 12 N upward force at geometric centre, zero gravity';
+  $('status').textContent=continuous?'Continuous playback — mass distribution adjusted':'Ready — 12 N upward force at geometric centre, zero gravity';
   $('run').textContent='Run 1.5 s demonstration';
   paint();
 }
@@ -26,7 +37,7 @@ function paint(){
   for(let y=0;y<h;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
   // Keep the full 1.5 s vertical trajectory within the 410 px demonstration canvas.
   // Uniform 4 kg artifact rises 2.25 m under 12 N: at 80 px/m that is 180 px.
-  const scale=80,cx=w/2+body.pos.x*scale,cy=h*0.75-body.pos.y*scale;
+  const scale=80,cx=w/2+body.pos.x*scale,cy=h*0.75-(continuous?0:body.pos.y)*scale;
   ctx.save();ctx.translate(cx,cy);ctx.rotate(-body.angle);
   const originX=-data.com.x*scale;
   ctx.fillStyle='#b7a073';ctx.strokeStyle='#f5d9a1';ctx.lineWidth=3;
@@ -44,13 +55,15 @@ function advance(){
   if(!playing)return;
   body.applyForceAtLocalPoint({x:0,y:12},designPointToBodyLocal(data,{x:0,y:0}));
   stepRigidBody(body,fixedDt);t+=fixedDt;
-  if(t>=1.5-1e-8){playing=false;$('run').textContent='Run again';$('status').textContent=`Finished: rotation ${fmt(body.angle*180/Math.PI,2)}°, same force applied to this distribution`;}
+  if(!continuous&&t>=1.5-1e-8){playing=false;$('run').textContent='Run again';$('status').textContent=`Finished: rotation ${fmt(body.angle*180/Math.PI,2)}°, same force applied to this distribution`;}
 }
 function frame(now){if(!prev)prev=now;const elapsed=Math.min((now-prev)/1000,.05);prev=now;
   if(playing){acc+=elapsed;let n=0;while(acc>=fixedDt&&n<15){advance();acc-=fixedDt;n++;}}paint();requestAnimationFrame(frame);}
-for(const el of [massInput,xInput])el.addEventListener('input',renderData);
-$('run').addEventListener('click',()=>{renderData();playing=true;$('run').textContent='Restart demonstration';$('status').textContent='Running';});
+for(const el of [massInput,xInput])el.addEventListener('input',()=>renderData(true));
+$('run').addEventListener('click',()=>{renderData();playing=true;continuous=false;$('run').textContent='Restart demonstration';$('status').textContent='Running';});
 $('balanced').addEventListener('click',()=>{massInput.value=0;xInput.value=0;renderData();});
 $('right').addEventListener('click',()=>{massInput.value=2;xInput.value=.8;renderData();});
 $('left').addEventListener('click',()=>{massInput.value=2;xInput.value=-.8;renderData();});
+$('continuous').onclick=()=>{if(t>=1.5&&!continuous)renderData();continuous=true;playing=true;$('status').textContent='Continuous physics: free body, camera follows vertical translation';};
+$('pauseLive').onclick=()=>{playing=false;$('status').textContent=`Paused at ${fmt(t,2)} s`;};
 renderData();requestAnimationFrame(frame);

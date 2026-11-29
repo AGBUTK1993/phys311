@@ -4,7 +4,7 @@
     "title": "Pendulum Motion and Damping",
     "slug": "Foundational 01",
     "url": "demo07/pendulum-demo.html",
-    "symbol": "\u25c9",
+    "symbol": "◉",
     "description": "The original suspension engine: gravity, damping and tension",
     "chambers": [
       1,
@@ -14,106 +14,383 @@
     ],
     "chapter": 5,
     "group": "Oscillations",
-    "new": true
+    "type": "Foundational",
+    "tags": [
+      "Oscillations",
+      "Rope Mechanics"
+    ]
   },
   {
     "id": "demo08",
     "title": "Rigid-Body Forces and Torque",
     "slug": "Foundational 02",
     "url": "demo08/rigid-body-demo.html",
-    "symbol": "\u21bb",
+    "symbol": "↻",
     "description": "Newton's second law, torque, inertia and rotation",
     "chambers": [
       5
     ],
     "chapter": 10,
     "group": "Rigid Bodies",
-    "new": true
+    "type": "Foundational",
+    "tags": [
+      "Rotation",
+      "Forces"
+    ]
   },
   {
     "id": "demo09",
     "title": "Contact, Impact & Restitution",
     "slug": "Foundational 03",
     "url": "demo09/contact-demo.html",
-    "symbol": "\u25c9",
+    "symbol": "◉",
     "description": "Finite pedestal contact, collision impulse and rebound",
     "chambers": [
       5
     ],
     "chapter": 4,
     "group": "Energy and Work",
-    "new": true
+    "type": "Foundational",
+    "tags": [
+      "Collisions",
+      "Energy"
+    ]
+  },
+  {
+    "id": "demo10",
+    "title": "Static and Kinetic Friction",
+    "slug": "Foundational 04",
+    "url": "demo10/friction-demo.html",
+    "symbol": "⇄",
+    "description": "Applied forces, static holding, sliding resistance and stopping",
+    "chambers": [
+      5
+    ],
+    "chapter": 4,
+    "group": "Energy and Work",
+    "type": "Foundational",
+    "tags": [
+      "Friction",
+      "Forces"
+    ]
+  },
+  {
+    "id": "demo11",
+    "title": "Pedestal Tipping & Stability",
+    "slug": "Foundational 05",
+    "url": "demo11/tipping-demo.html",
+    "symbol": "◩",
+    "description": "Uniform rectangular artifact balancing on a finite pedestal. A support test selects stable equilibrium or fixe",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Rigid Bodies",
+    "type": "Foundational",
+    "tags": [
+      "Rotation",
+      "Stability"
+    ]
+  },
+  {
+    "id": "demo12",
+    "title": "Moving Support & Rope Tension",
+    "slug": "Foundational 06",
+    "url": "demo12/suspension-demo.html",
+    "symbol": "⌁",
+    "description": "The original gameplay suspension engine. Move a pendulum support horizontally and vertically, then observe ine",
+    "chambers": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "chapter": 1,
+    "group": "Newtonian Motion",
+    "type": "Foundational",
+    "tags": [
+      "Rope Mechanics",
+      "Oscillations"
+    ]
+  },
+  {
+    "id": "demo13",
+    "title": "Numerical Integration & Accuracy",
+    "slug": "Foundational 07",
+    "url": "demo13/integrators-demo.html",
+    "symbol": "∑",
+    "description": "Compare explicit Euler with semi-implicit Euler–Cromer against the analytical harmonic oscillator. Change the ",
+    "chambers": [],
+    "chapter": 5,
+    "group": "Computational Methods",
+    "type": "Foundational",
+    "tags": [
+      "Computation",
+      "Oscillations"
+    ]
+  },
+  {
+    "id": "demo14",
+    "title": "Genuine Rolling & Sliding",
+    "slug": "Foundational 08",
+    "url": "demo14/rolling-demo.html",
+    "symbol": "◉",
+    "description": "A circular disk rolls or slides along a stationary surface. The existing rolling-contact impulse solver update",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Rigid Bodies",
+    "type": "Foundational",
+    "tags": [
+      "Friction",
+      "Rotation"
+    ]
   },
   {
     "id": "demo01",
     "title": "Nonuniform Mass Distributions",
     "slug": "G01",
     "url": "demo01/g01-mass-demo.html",
-    "symbol": "\u2696",
+    "symbol": "⚖",
     "description": "Off-center center of mass, inertia and torque",
     "chambers": [
       5
     ],
     "chapter": 10,
-    "group": "Rigid Bodies"
+    "group": "Rigid Bodies",
+    "type": "Advanced",
+    "tags": [
+      "Center of Mass",
+      "Rotation"
+    ]
   },
   {
     "id": "demo02",
     "title": "Compound Artifact Loads",
     "slug": "G02",
     "url": "demo02/g02-compound-demo.html",
-    "symbol": "\ud83c\udffa",
+    "symbol": "🏺",
     "description": "Multiple secured jars and combined inertia",
     "chambers": [
       5
     ],
     "chapter": 10,
-    "group": "Rigid Bodies"
+    "group": "Rigid Bodies",
+    "type": "Advanced",
+    "tags": [
+      "Center of Mass",
+      "Artifacts"
+    ]
   },
   {
     "id": "demo03",
     "title": "Cargo Stability",
     "slug": "G03",
     "url": "demo03/g03-cargo-demo.html",
-    "symbol": "\u25b1",
+    "symbol": "▱",
     "description": "Inclines, static friction and sliding cargo",
     "chambers": [
       5
     ],
     "chapter": 4,
-    "group": "Energy and Work"
+    "group": "Energy and Work",
+    "type": "Advanced",
+    "tags": [
+      "Friction",
+      "Artifacts"
+    ]
   },
   {
     "id": "demo04",
     "title": "Rope Material Mechanics",
     "slug": "G04",
     "url": "demo04/g04-rope-demo.html",
-    "symbol": "\u3030",
+    "symbol": "〰",
     "description": "Elasticity, damping and material strength",
     "chambers": [],
     "chapter": 16,
-    "group": "Continuum Mechanics"
+    "group": "Continuum Mechanics",
+    "type": "Advanced",
+    "tags": [
+      "Rope Mechanics",
+      "Oscillations"
+    ]
   },
   {
     "id": "demo05",
     "title": "Distributed-Mass Rope",
     "slug": "G05",
     "url": "demo05/g05-rope-demo.html",
-    "symbol": "\u26d3",
+    "symbol": "⛓",
     "description": "Segment inertia, gravity and nonuniform tension",
     "chambers": [],
     "chapter": 16,
-    "group": "Continuum Mechanics"
+    "group": "Continuum Mechanics",
+    "type": "Advanced",
+    "tags": [
+      "Rope Mechanics",
+      "Oscillations"
+    ]
   },
   {
     "id": "demo06",
     "title": "Dynamic Winch",
     "slug": "G06",
     "url": "demo06/g06-winch-demo.html",
-    "symbol": "\u2699",
+    "symbol": "⚙",
     "description": "Motor torque, drum rotation and effective inertia",
     "chambers": [],
     "chapter": 10,
-    "group": "Rigid Bodies"
+    "group": "Rigid Bodies",
+    "type": "Advanced",
+    "tags": [
+      "Machinery",
+      "Rotation"
+    ]
+  },
+  {
+    "id": "pulleys",
+    "title": "Pulleys, Mechanical Advantage & Bearing Friction",
+    "slug": "pulleys",
+    "url": "pulleys/index.html",
+    "symbol": "⚙",
+    "description": "Motor torque, reeving, pulley inertia, and real friction",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Rope Mechanics",
+      "Forces"
+    ]
+  },
+  {
+    "id": "coupled-rolling",
+    "title": "Coupled Sliding, Rolling & Friction",
+    "slug": "coupled-rolling",
+    "url": "coupled-rolling/index.html",
+    "symbol": "◉",
+    "description": "Translation and rotation share an actual rolling-contact friction impulse",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Friction",
+      "Rotation"
+    ]
+  },
+  {
+    "id": "tipping-transitions",
+    "title": "Tipping, Pivot Release & Falling",
+    "slug": "tipping-transitions",
+    "url": "tipping-transitions/index.html",
+    "symbol": "◩",
+    "description": "Contact support, gravitational tipping, pivot constraint and free-flight transition",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Rotation",
+      "Stability"
+    ]
+  },
+  {
+    "id": "heavy-artifacts",
+    "title": "Heavy-Artifact Hoist & Two-Rope Failure",
+    "slug": "heavy-artifacts",
+    "url": "heavy-artifacts/index.html",
+    "symbol": "🏺",
+    "description": "Sarcophagus-like rigid artifact, two elastic supports, asymmetric loading and independent breakage",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Rope Mechanics",
+      "Artifacts"
+    ]
+  },
+  {
+    "id": "pulleys",
+    "title": "Pulleys, Mechanical Advantage & Bearing Friction",
+    "slug": "pulleys",
+    "url": "pulleys/index.html",
+    "symbol": "⚙",
+    "description": "Motor torque, reeving, pulley inertia, and real friction",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Rope Mechanics",
+      "Forces"
+    ]
+  },
+  {
+    "id": "coupled-rolling",
+    "title": "Coupled Sliding, Rolling & Friction",
+    "slug": "coupled-rolling",
+    "url": "coupled-rolling/index.html",
+    "symbol": "◉",
+    "description": "Translation and rotation share an actual rolling-contact friction impulse",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Friction",
+      "Rotation"
+    ]
+  },
+  {
+    "id": "tipping-transitions",
+    "title": "Tipping, Pivot Release & Falling",
+    "slug": "tipping-transitions",
+    "url": "tipping-transitions/index.html",
+    "symbol": "◩",
+    "description": "Contact support, gravitational tipping, pivot constraint and free-flight transition",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Rotation",
+      "Stability"
+    ]
+  },
+  {
+    "id": "heavy-artifacts",
+    "title": "Heavy-Artifact Hoist & Two-Rope Failure",
+    "slug": "heavy-artifacts",
+    "url": "heavy-artifacts/index.html",
+    "symbol": "🏺",
+    "description": "Sarcophagus-like rigid artifact, two elastic supports, asymmetric loading and independent breakage",
+    "chambers": [
+      5
+    ],
+    "chapter": 10,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Rope Mechanics",
+      "Artifacts"
+    ]
   }
 ]

@@ -1,0 +1,67 @@
+/* Equation details: preserves existing compact formula layout by default. */
+.equations .eqd-toolbar,.lab-equations .eqd-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 8px;color:#f4d59b}
+.eqd-switch{display:flex;gap:5px;flex-wrap:wrap}.eqd-switch button{cursor:pointer;border:1px solid #8babb1;border-radius:6px;padding:7px 11px;color:#e9e4d9;background:#12383f;font:inherit}
+.eqd-switch button[aria-pressed="true"]{border-color:#eac47d;background:#365145;color:#ffe6ad}
+.eqd-note{font-size:.82rem;color:#b5cecd;line-height:1.45;margin:7px 0 13px}
+.eqd-details{margin-top:13px;text-align:left;border-top:1px solid #42636a;padding-top:11px;color:#dee9e5}
+.eqd-details summary{cursor:pointer;color:#efcb88;font-size:.91rem;font-weight:600;padding:4px;user-select:none}
+.eqd-vars{display:grid;gap:8px;margin:11px 0}.eqd-var{border-top:1px solid #2c4d56;padding-top:8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(95px,32%);gap:12px;align-items:center;font-size:.85rem}
+.eqd-var b{font-size:.98rem;color:#f4cd84}.eqd-input{display:grid;gap:5px;min-width:0}.eqd-value{text-align:right;color:#a7e0e1;font-variant-numeric:tabular-nums}.eqd-input input[type="range"]{width:100%;accent-color:#85c9d8}
+/* No native math scrollbars: the screenshot showed Chrome's arrow controls. */
+.equations math,.lab-equations math{max-width:100%;overflow:visible!important;scrollbar-width:none!important;display:block;white-space:normal;math-style:normal}
+.equations .eq,.lab-equations .lab-eq{min-width:0;overflow:visible}
+.equations .eq-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.lab-equations .lab-formulas{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.equations .eq math,.lab-equations .lab-eq math{font-size:clamp(.95rem,1.6vw,1.24rem)}
+.eqd-details[open] .eqd-vars{position:relative}
+.eqd-var .eqd-input input[type="range"]{touch-action:pan-x;cursor:ew-resize}
+@media(max-width:580px){.eqd-var{grid-template-columns:1fr}.eqd-value{text-align:left}}
+
+/* Unified equation presentation: maximum two cards per row for every laboratory. */
+.equations .eq-grid,
+.lab-equations .lab-formulas,
+.lab-equations-wide .lab-formulas {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:14px !important;
+  align-items:stretch;
+}
+.equations .eq,
+.lab-equations .lab-eq {
+  min-width:0;
+  box-sizing:border-box;
+}
+/* Center only the formula and its numerical result; keep explanations and legends readable. */
+.equations .eq > math,
+.equations .eq > .eq-math,
+.lab-equations .lab-eq > math,
+.lab-equations .lab-eq .lab-eq-math {
+  margin-left:auto !important;
+  margin-right:auto !important;
+  text-align:center !important;
+  justify-content:center;
+  width:100%;
+  box-sizing:border-box;
+}
+.equations .eq math,
+.lab-equations .lab-eq .lab-eq-math math {
+  margin-left:auto !important;
+  margin-right:auto !important;
+  text-align:center !important;
+}
+/* Consistent calculated-result accent across both generations of equation cards. */
+.equations .eq > strong,
+.equations .eq .eq-value,
+.equations .eq .result,
+.lab-equations .lab-eq > strong,
+.lab-equations .lab-eq .lab-eq-value {
+  color:#89e4bd !important;
+  font-weight:700;
+}
+/* Keep subscripts properly typeset even in expanded variable glossaries. */
+.eqd-var b math {display:inline-block !important;width:auto !important;max-width:none !important;
+  vertical-align:middle;font-size:1em;line-height:1;white-space:nowrap}
+@media(max-width:760px){
+  .equations .eq-grid,.lab-equations .lab-formulas,
+  .lab-equations-wide .lab-formulas{grid-template-columns:minmax(0,1fr) !important;}
+}
