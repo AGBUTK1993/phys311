@@ -668,3 +668,38 @@ Phase 5G02 — Multiple Artifacts and Compound Loads.
 - Added G02 automated verification suite (23/23 checks passing).
 - Added canopic-jar demonstration showing combined mass, COM, and inertia changes under different load arrangements.
 - Validation complete.
+
+
+## Phase 5G03 — Platform Cargo Stability
+
+**Status:** VALIDATED — November 28, 2026
+
+### Implementation
+- Added static and kinetic friction for unsecured cargo.
+- Added gravity-driven sliding on inclined platforms.
+- Added dynamic center-of-mass and inertia updates.
+- Added edge-loss detection and supported-load updates.
+- Added interactive four-jar cargo demonstration.
+
+### Validation
+- G03 automated tests: 27/27 PASS.
+- Level and gentle incline behavior verified.
+- Steep and reversed inclines produced cargo sliding.
+- At 40 degrees with default friction, all four jars
+  could slide beyond the platform edges.
+- With friction coefficients increased to 0.80,
+  three jars remained supported after 2.0 seconds.
+- Dynamic COM and inertia changes confirmed.
+
+### Evidence
+- project/validation/screenshots/phase5G03_27_checks.png
+- project/validation/screenshots/phase5G03_cargo_demo.png
+
+### Model Limitations
+- Platform angle is externally imposed.
+- Cargo is modeled as constrained sliding loads.
+- Rolling, jar-to-jar collisions, and fully coupled
+  platform tipping remain future development tasks.
+
+### Next
+Phase 5G04 — Material-Dependent Rope Mechanics.

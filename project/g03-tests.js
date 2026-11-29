@@ -1,0 +1,35 @@
+import {createCargoPlatform as make,stepCargoPlatform as step,simulateCargoPlatform as sim,platformCargoSummary as summary,setPlatformAngle as angle} from './engine/cargo-stability.js';
+import {computeCompoundLoad} from './engine/compound-load.js';
+const near=(a,b,t=1e-7)=>Number.isFinite(a)&&Math.abs(a-b)<=t;
+export function runG03Tests(){
+ const tests=[];const add=(name,fn)=>{try{const result=fn();tests.push({name,pass:result.pass===true,observed:String(result.observed),expected:String(result.expected)});}catch(e){tests.push({name,pass:false,observed:`ERROR ${e.message}`,expected:'No exception'});}};
+ const result=(pass,observed,expected)=>({pass,observed,expected});
+ add('Zero tilt retains all four jars',()=>{const w=make();sim(w,2);return result(w.jars.every(j=>near(j.v,0)&&near(j.x,[-.9,-.3,.3,.9][w.jars.indexOf(j)])),summary(w).retained,4);});
+ add('Combined mass includes platform and jars',()=>{const w=make();return result(near(summary(w).mass,8),summary(w).mass,8);});
+ add('Symmetric arrangement has zero COM x',()=>{const w=make();return result(near(summary(w).com.x,0),summary(w).com.x,0);});
+ add('COM includes elevated jar centers',()=>{const w=make();return result(near(summary(w).com.y,4*(.14+.12)/8),summary(w).com.y,.13);});
+ add('G03 compound inertia matches G02 for retained cargo',()=>{const w=make(),a=summary(w),b=computeCompoundLoad([{type:'rectangle',mass:4,width:2.4,height:.28,x:0,y:0},...w.jars.map(j=>({type:'disk',mass:j.mass,radius:j.radius,x:j.x,y:.26}))]);return result(near(a.inertia,b.inertia),a.inertia,b.inertia);});
+ add('Gentle 10 degree incline sticks at mu_s 0.5',()=>{const w=make({angle:10*Math.PI/180});sim(w,1);return result(w.jars.every(j=>j.mode==='sticking'&&near(j.v,0)),w.jars.map(j=>j.mode).join(','),'sticking x4');});
+ add('Steep 40 degree slope slips with mu_s 0.5',()=>{const w=make({angle:40*Math.PI/180});step(w,.01);return result(w.jars.every(j=>j.mode==='sliding'&&j.v<0),w.jars[0].v,'negative');});
+ add('Static friction threshold matches tan(theta)',()=>{const a=Math.atan(.5),w=make({angle:a-.0001});sim(w,.1);return result(w.jars.every(j=>j.mode==='sticking'),w.jars[0].mode,'sticking');});
+ add('Beyond static threshold causes slip',()=>{const w=make({angle:Math.atan(.5)+.0001});step(w,.01);return result(w.jars[0].mode==='sliding',w.jars[0].mode,'sliding');});
+ add('Zero friction matches incline acceleration',()=>{const theta=Math.PI/6,w=make({angle:theta,muStatic:0,muKinetic:0,jars:[{x:0,mass:1}]});step(w,.01);return result(near(w.jars[0].v,-9.81*.5*.01),w.jars[0].v,-9.81*.5*.01);});
+ add('Kinetic friction reduces acceleration',()=>{const a=make({angle:.6,muStatic:0,muKinetic:0,jars:[{x:0,mass:1}]}),b=make({angle:.6,muStatic:.4,muKinetic:.25,jars:[{x:0,mass:1}]});step(a,.01);step(b,.01);return result(Math.abs(b.jars[0].v)<Math.abs(a.jars[0].v),[a.jars[0].v,b.jars[0].v].join(', '),'friction slows slide');});
+ add('Mirrored inclination reverses direction',()=>{const a=make({angle:.6,jars:[{x:0,mass:1}]}),b=make({angle:-.6,jars:[{x:0,mass:1}]});step(a,.01);step(b,.01);return result(near(a.jars[0].v,-b.jars[0].v),[a.jars[0].v,b.jars[0].v].join(', '),'equal and opposite');});
+ add('Jar masses do not change ideal sliding acceleration',()=>{const w=make({angle:.7,jars:[{x:-.1,mass:1},{x:.1,mass:3}]});step(w,.01);return result(near(w.jars[0].v,w.jars[1].v),w.jars.map(j=>j.v).join(', '),'equal acceleration');});
+ add('Sliding shifts COM toward downhill edge',()=>{const w=make({angle:.7,jars:[{x:0,mass:1}]});const before=summary(w).com.x;sim(w,.1);return result(summary(w).com.x<before,summary(w).com.x,`< ${before}`);});
+ add('Sliding changes inertia of compound load',()=>{const w=make({angle:.7,jars:[{x:0,mass:1}]});const before=summary(w).inertia;sim(w,.2);return result(Math.abs(summary(w).inertia-before)>1e-5,summary(w).inertia,`different from ${before}`);});
+ add('Sliding changes gravity torque of complete load',()=>{const w=make({angle:.7,jars:[{x:0,mass:1}]});const before=summary(w).gravityTorque;sim(w,.2);return result(Math.abs(summary(w).gravityTorque-before)>1e-3,summary(w).gravityTorque,`different from ${before}`);});
+ add('Cargo can fall off board edge',()=>{const w=make({length:2.4,angle:.8,jars:[{x:-1,mass:1}]});sim(w,1);return result(w.jars[0].fallen&&summary(w).fallen===1,w.events.length,1);});
+ add('Fallen cargo removed from retained mass and COM',()=>{const w=make({angle:.8,jars:[{x:-1,mass:2}]});sim(w,1);return result(near(summary(w).mass,4)&&summary(w).retained===0,summary(w).mass,4);});
+ add('Edge loss emits exactly one event',()=>{const w=make({angle:.8,jars:[{x:-1,mass:1}]});sim(w,1);sim(w,1);return result(w.events.length===1,w.events.length,1);});
+ add('Friction can arrest moving jar on level platform',()=>{const w=make({angle:0,muStatic:.6,muKinetic:.3,jars:[{x:0,mass:1}]});w.jars[0].v=.1;sim(w,.25);return result(near(w.jars[0].v,0)&&w.jars[0].mode==='sticking',`${w.jars[0].v}, ${w.jars[0].mode}`,'0, sticking');});
+ add('No reverse-velocity friction oscillation',()=>{const w=make({angle:0,jars:[{x:0,mass:1}]});w.jars[0].v=.01;sim(w,.4);return result(near(w.jars[0].v,0)&&w.jars[0].x>=0,w.jars[0].v,0);});
+ add('Smaller dt converges for fixed incline slip',()=>{const go=dt=>{const w=make({angle:.7,jars:[{x:0,mass:1}]});sim(w,.4,dt);return w.jars[0].x;};const coarse=go(.02),medium=go(.01),fine=go(.005),ratio=Math.abs((coarse-medium)/(medium-fine));return result(Math.abs(ratio-2)<.001,ratio,2);});
+ add('Set tilt changes dynamics without resetting cargo',()=>{const w=make({jars:[{x:0,mass:1}]});angle(w,.8);step(w,.01);return result(w.jars[0].v<0&&near(w.angle,.8),w.jars[0].v,'<0');});
+ add('Invalid friction coefficients rejected',()=>{let n=0;for(const p of [{muStatic:-1},{muKinetic:-1},{muStatic:.1,muKinetic:.3}])try{make(p)}catch{n++}return result(n===3,n,3);});
+ add('Invalid jar mass/position rejected',()=>{let n=0;for(const jars of [[{x:0,mass:0}],[{x:2,mass:1}],[{x:NaN,mass:1}]])try{make({jars})}catch{n++}return result(n===3,n,3);});
+ add('Invalid timesteps rejected',()=>{const w=make();let n=0;for(const dt of [0,-.1,.1])try{step(w,dt)}catch{n++}return result(n===3,n,3);});
+ add('G02 rigid arrangement remains unchanged in sticking regime',()=>{const w=make({angle:.1});const before=summary(w);sim(w,.3);const after=summary(w);return result(near(before.com.x,after.com.x)&&near(before.inertia,after.inertia),after.inertia,before.inertia);});
+ return {passed:tests.filter(t=>t.pass).length,total:tests.length,tests};
+}
