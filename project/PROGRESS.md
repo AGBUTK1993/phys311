@@ -898,3 +898,11 @@ Phase L02 — Cargo, Platform, and Contact Coupling.
 
 ### Next
 Phase L03 — Playable Chamber Integration.
+
+## Phase L03 — Playable Chamber Integration
+
+**Status:** Browser-validated, November 29, 2026.
+
+Integrated Canopic Jar Hoist into Chamber Select, delivery evaluation and persistent progress. Safe delivery requires settled board contact, both ropes intact, and all four jars retained. Browser acceptance passed, including navigation, successful delivery, saved results and isolation of the original five chambers. Combined integration dashboard reported **75/75 PASS**. Source details: `validation/demo-reports/L03_GAMEPLAY_INTEGRATION.md`. The underlying solver's documented coupled-model approximations remain in force.
+
+Final Assignment 13: use `convergence.js`, `final-validation-headless.js`, `VALIDATION.md` and the revised `README.md` for reproducible numerical evidence. Other rubric items are individually audited; passing gameplay regression does not imply completion of the assignment's momentum, integrator-comparison, mobile and accessibility checks.

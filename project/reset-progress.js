@@ -9,11 +9,12 @@
     'burial-shaft:tutorial-completions:v1',
     'burial-shaft:tutorial-delivery-results:v1',
     'burial-shaft:advanced-hoist:v1',
+    'burial-shaft:integrated-hoist:v1',
   ]);
 
   button.addEventListener('click', () => {
     const confirmed = window.confirm(
-      'Reset ALL five chambers to Available?\n\n' +
+      'Reset ALL chambers, including the Canopic Jar Hoist, to Available?\n\n' +
       'This permanently erases saved completions, delivery counts, ' +
       'best times and preservation scores in this browser. ' +
       'This cannot be undone.'

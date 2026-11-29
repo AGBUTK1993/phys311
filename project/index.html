@@ -425,13 +425,13 @@
                     <button id="integrated-hoist-button" class="advanced-hoist-card" type="button"
                         onclick="window.location.href='integration/index.html'" aria-label="Open integrated hoist trial">
                         <div class="chamber-preview advanced-hoist-preview"><span>Integrated mechanics · experimental</span></div>
-                        <div class="chamber-card-info"><h2>Integrated Hoist Trial</h2>
+                        <div class="chamber-card-info"><h2>Canopic Jar Hoist</h2>
                             <p>Motor, pulley, material ropes, shifting cargo, rigid-body dynamics and pedestal contact in a shared physics step.</p>
-                            <span>Open experimental trial</span></div>
+                            <span id="integrated-chamber-progress">Available</span><p id="integrated-chamber-detail" class="advanced-chamber-detail">Deliver all four jars safely.</p></div>
                     </button>
                     <button id="physics-laboratory-button" class="advanced-hoist-card physics-laboratory-card" type="button" onclick="window.location.href='demos/index.html'" aria-label="Open the Physics Laboratory">
                         <div class="chamber-preview advanced-hoist-preview"><span>⚙ Physics Laboratory</span></div>
-                        <div class="chamber-card-info"><h2>Physics Laboratory</h2><p>Interactive equations, experimental demonstrations, and independently verifiable physics tests.</p><span>6 experiments available</span></div>
+                        <div class="chamber-card-info"><h2>Physics Laboratory</h2><p>Interactive equations, experimental demonstrations, and independently verifiable physics tests.</p><span>Explore experiments</span></div>
                     </button>
                 </div>
 
@@ -469,6 +469,7 @@
     <script src="./tutorial-results.js"></script>
     <script src="./menu-ui.js"></script>
     <script src="./reset-progress.js"></script>
+    <script type="module" src="./integration/chamber-card.js"></script>
 </body>
 
 </html>
