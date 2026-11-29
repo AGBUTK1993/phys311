@@ -735,3 +735,33 @@ Phase 5G04 — Material-Dependent Rope Mechanics.
 
 ### Next
 Phase 5G05 — Distributed-Mass Rope Dynamics.
+
+
+## Phase 5G05 — Distributed-Mass Rope Dynamics
+
+**Status:** VALIDATED — November 28, 2026
+
+### Implementation
+- One-dimensional segmented rope with distributed mass.
+- Segment-level elasticity, damping, and tension.
+- Gravity acting on the rope and suspended payload.
+- Independent segment failure.
+- Numerical integration and convergence testing.
+
+### Validation
+- G05 automated checks: 28/28 PASS.
+- Browser demonstration verified.
+- Different tensions observed at top, middle, and bottom.
+- Rope motion and segment integrity recorded.
+
+### Remaining Development
+- Animated playback for the G05 demonstration.
+- Fully two-dimensional flexible rope dynamics.
+- Coupling to dynamic winches and playable chambers.
+
+### Evidence
+- project/validation/screenshots/phase5G05_28_checks.png
+- project/validation/screenshots/phase5G05_rope_demo.png
+
+### Next
+Phase 5G06 — Dynamic Winches and Motor Torque.
