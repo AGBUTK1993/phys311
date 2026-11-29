@@ -703,3 +703,35 @@ Phase 5G02 — Multiple Artifacts and Compound Loads.
 
 ### Next
 Phase 5G04 — Material-Dependent Rope Mechanics.
+
+
+## Phase 5G04 — Material-Dependent Rope Mechanics
+
+**Status:** VALIDATED — November 28, 2026
+
+### Implementation
+- Material-dependent rope stiffness using EA/L.
+- Diameter- and length-dependent mechanical properties.
+- Kelvin–Voigt tensile response and viscous damping.
+- Tensile strength, breaking strain, and irreversible failure.
+- Adjustable wear, damping, and hanging payload.
+- Interactive tension-versus-time demonstration.
+
+### Validation
+- G04 automated tests: 30/30 PASS.
+- Browser demonstration verified.
+- Example: 13 kg payload, 221.2 N breaking limit,
+  200.6 N peak tension, rope remained intact.
+- Damped oscillatory response observed.
+
+### Evidence
+- project/validation/screenshots/phase5G04_30_checks.png
+- project/validation/screenshots/phase5G04_rope_demo.png
+
+### Model Boundaries
+- Rope mass and spatial dynamics not yet included.
+- Material values are illustrative engineering estimates.
+- Full gameplay integration remains future work.
+
+### Next
+Phase 5G05 — Distributed-Mass Rope Dynamics.
