@@ -9,6 +9,7 @@ import {makeCoupledCable,stepCoupledCable,coupledCableSnapshot} from './coupled-
 import {pulleyParameters} from './pulley-dynamics.js';
 import {motorTorque} from './dynamic-winch.js';
 import {createCargoPlatform,stepCargoPlatform,platformCargoSummary} from './cargo-stability.js';
+import {stepCoupledCargo,cargoReactionBalance} from './coupled-cargo-contact.js';
 import {computeCompoundLoad,createCompoundBody} from './compound-load.js';
 import {createPedestal} from './pedestals.js';
 import {stepRigidBody} from './rigid-body-integrator.js';
@@ -23,7 +24,9 @@ function compoundFromCargo(w){
  return computeCompoundLoad([{type:'rectangle',name:'Wooden carrying board',mass:w.mass,width:w.length,height:w.thickness,x:0,y:0},
    ...w.jars.filter(j=>!j.fallen).map(j=>({type:'disk',name:j.name,mass:j.mass,radius:j.radius,x:j.x,y:w.thickness/2+j.radius}))]);
 }
-export function createIntegratedRig({material='flax',strengthFactor=.65,leftWear=1,looseCargo=true,muStatic=.55,muKinetic=.38,ropeDynamics='lumped'}={}){
+export function createIntegratedRig({material='flax',strengthFactor=.65,leftWear=1,looseCargo=true,muStatic=.55,muKinetic=.38,ropeDynamics='lumped',cargoDynamics='baseline'}={}){
+ if(!['baseline','coupled'].includes(cargoDynamics))throw new RangeError('Unknown cargo dynamics');
+ if(cargoDynamics==='coupled'&&!looseCargo)throw new RangeError('Two-way cargo mode requires unsecured cargo');
  const cargo=createCargoPlatform({length:2.4,mass:16,thickness:.42,angle:0,muStatic,muKinetic,
    jars:[-.82,-.27,.27,.82].map((x,i)=>({name:`Jar ${i+1}`,mass:2,x}))});
  const load=compoundFromCargo(cargo);
@@ -34,20 +37,29 @@ export function createIntegratedRig({material='flax',strengthFactor=.65,leftWear
    youngModulus:moduli[material],tensileStrength:strengths[material],effectiveMass:body.m/2,strengthFactor:strengthFactor*(i===0?leftWear:1)}));
  const pulley=pulleyParameters({mass:body.m,radius:.2,pulleyMass:16,strands:2,motorTorque:32,bearingCoulomb:.7,bearingViscous:1.1});
  if(!['lumped','quasistatic'].includes(ropeDynamics))throw new RangeError('ropeDynamics must be lumped or quasistatic');
- const rig={body,cargo,load,ropes,ropeDynamics,time:0,steps:0,winch:{theta:0,omega:0,alpha:0,command:0,inertia:pulley.inertia,radius:pulley.radius,strands:pulley.strands,
+ const rig={body,cargo,load,ropes,ropeDynamics,cargoDynamics,cargoContacts:[],time:0,steps:0,winch:{theta:0,omega:0,alpha:0,command:0,inertia:pulley.inertia,radius:pulley.radius,strands:pulley.strands,
    stallTorque:32,noLoadSpeed:12,viscous:1.1,bearing:.7,brake:120,descentSpeed:3,lastBrakeTorque:0},
    railY:3.5,railX:0,railMin:2.6,railMax:4.1,tensions:[0,0],ropeTopTensions:[0,0],ropeDrumLoads:[0,0],
    pedestal:createPedestal({id:'integrated-landing',x:0,topY:.6,width:2.2,height:.4}),
    lastReaction:0,impacts:0,wasContact:false,energyImpact:0,paused:true,looseCargo,events:[],
-   modelBoundary:'Axially massless material ropes with quasi-static self-weight; pulley inertia and torque feedback; constrained one-way sliding cargo; planar rigid pedestal contacts.'};
+   modelBoundary:'Material rope with selectable distributed mass; motor torque feedback; board/cargo model selectable; planar board contacts.'};
  // start close to loaded equilibrium for both material ropes.
  const k=ropes[0].stiffness;
  rig.body.pos.y=rig.railY-(.21-load.com.y)-ropes[0].length-(load.mass*9.81)/(2*k);
  rig.initialY=rig.body.pos.y;
+ if(cargoDynamics==='coupled'){
+   // Board reference point is its own geometric COM, not the moving cargo COM.
+   rig.body.pos.x-=load.com.x;rig.body.pos.y-=load.com.y;
+   rig.body.m=cargo.mass;rig.body.invMass=1/cargo.mass;
+   rig.body.inertia=cargo.mass*(cargo.length**2+cargo.thickness**2)/12;
+   rig.body.invInertia=1/rig.body.inertia;
+   rig.initialY=rig.body.pos.y;
+   rig.modelBoundary='Board and constrained jar coordinates coupled by normal/friction reactions; axial cable and motor coupling; unilateral support, no jar collisions or lift-off.';
+ }
  if(ropeDynamics==='lumped'){
    rig.cables=ropes.map((materialRope,i)=>{
      const side=i===0?-1:1;
-     const local={x:side*.85-load.com.x,y:.21-load.com.y};
+     const local=cargoDynamics==='coupled'?{x:side*.85,y:.21}:{x:side*.85-load.com.x,y:.21-load.com.y};
      const bottom=body.localPointToWorld(local);
      const top={x:side*.85,y:rig.railY};
      return makeCoupledCable(materialRope,{top,bottom,segments:6,density:900});
@@ -58,6 +70,7 @@ export function createIntegratedRig({material='flax',strengthFactor=.65,leftWear
 export function stepIntegratedRig(s,dt=INTEGRATED_DT){
  if(!finite(dt)||dt<=0||dt>.02)throw new RangeError('Invalid integrated timestep');
  const {body:b,winch:w,cargo}=s;
+ const twoWay=s.cargoDynamics==='coupled';
  const g=9.81;
  // Force-feedback motor: load tension on drum resists the drive torque.
  const reaction=(s.ropeDrumLoads[0]+s.ropeDrumLoads[1])*w.radius/w.strands;
@@ -93,7 +106,7 @@ export function stepIntegratedRig(s,dt=INTEGRATED_DT){
  w.theta=(s.railY-3.5)*w.strands/w.radius;
  // Cargo constrained to the actual angle of the rigid carrying board.
  // Its current COM and inertia drive the suspended body's dynamics.
- if(s.looseCargo && Math.abs(b.angle)<1.25){
+ if(!twoWay && s.looseCargo && Math.abs(b.angle)<1.25){
    cargo.angle=b.angle;
    const before=s.load;
    stepCargoPlatform(cargo,dt);
@@ -113,11 +126,17 @@ export function stepIntegratedRig(s,dt=INTEGRATED_DT){
  b.applyForceAtPoint({x:0,y:-b.m*g},{x:b.pos.x,y:b.pos.y});
  b.force.x-=1.2*b.vel.x;b.force.y-=1.7*b.vel.y;
  b.applyTorque(-1.2*b.angularVelocity);
+ if(twoWay){
+   s.cargoContacts=s.looseCargo?stepCoupledCargo(b,cargo,dt):[];
+   const updated=compoundFromCargo(cargo);
+   if(updated.parts.length<s.load.parts.length)s.events.push({type:'cargo-lost',time:s.time,count:s.load.parts.length-updated.parts.length});
+   s.load=updated;
+ }
  s.tensions=[0,0];s.ropeTopTensions=[0,0];s.ropeDrumLoads=[0,0];
  for(let i=0;i<2;i++){
    const side=i===0?-1:1;const p=s.ropes[i];if(p.broken&&!s.cables?.[i])continue;
    const design={x:side*.85,y:.21};
-   const local={x:design.x-s.load.com.x,y:design.y-s.load.com.y};
+   const local=twoWay?design:{x:design.x-s.load.com.x,y:design.y-s.load.com.y};
    const point=b.localPointToWorld(local);
    const anchor={x:s.railX+side*.85,y:s.railY};
    const rx=anchor.x-point.x,ry=anchor.y-point.y,length=Math.hypot(rx,ry);
@@ -168,7 +187,7 @@ export function stepIntegratedRig(s,dt=INTEGRATED_DT){
 export function integratedSnapshot(s){
  const b=s.body,c=platformCargoSummary(s.cargo);
  return {time:s.time,x:b.pos.x,y:b.pos.y,angle:b.angle,omega:b.angularVelocity,
-   mass:b.m,inertia:b.inertia,railY:s.railY,motorOmega:s.winch.omega,motorTorque:motorTorque(s.winch),
+   mass:s.load.mass,inertia:s.load.inertia,boardMass:b.m,cargoMode:s.cargoDynamics,cargoContacts:s.cargoContacts.map(v=>({...v})),railY:s.railY,motorOmega:s.winch.omega,motorTorque:motorTorque(s.winch),
    tensions:[...s.tensions],topTensions:[...s.ropeTopTensions],drumLoads:[...s.ropeDrumLoads],broken:s.ropes.map(r=>r.broken),
    retained:c.retained,sliding:c.sliding,falling:c.fallen,impactCount:s.impacts,impactEnergy:s.energyImpact,
    events:s.events.map(e=>({...e})),groundReaction:s.lastReaction,ropeDynamics:s.ropeDynamics,

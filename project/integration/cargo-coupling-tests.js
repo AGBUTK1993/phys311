@@ -1,0 +1,30 @@
+import {createIntegratedRig,stepIntegratedRig,integratedSnapshot,INTEGRATED_DT} from '../engine/integrated-rig.js';
+import {createCargoPlatform} from '../engine/cargo-stability.js';
+import {stepCoupledCargo} from '../engine/coupled-cargo-contact.js';
+import {Body} from '../engine/body.js';
+const checks=[];
+function add(name,fn){checks.push({name,fn});}
+function check(x,msg){if(!x)throw Error(msg||'Assertion failed');}
+function approx(a,b,tol=1e-7){return Math.abs(a-b)<=tol;}
+function board(){const b=new Body({m:16});b.configureGeometry({type:'rectangle',width:2.4,height:.42});return b;}
+function platform(opts={}){return createCargoPlatform({jars:[{name:'Jar A',mass:2,x:.3}],...opts});}
+function advance(r,n){for(let i=0;i<n;i++)stepIntegratedRig(r,INTEGRATED_DT);return integratedSnapshot(r);}
+add('L02: zero-slope jar gravity supported by board',()=>{const b=board(),c=platform();b.clearForce();b.clearTorque();const r=stepCoupledCargo(b,c,.005);check(approx(r[0].normal,19.62,.001),r[0].normal);check(approx(b.force.y,-19.62,.001),b.force.y);return `${r[0].normal.toFixed(3)} N reaction`;});
+add('L02: action-reaction forces exactly oppose contact',()=>{const b=board(),c=platform({angle:.3,muStatic:0,muKinetic:0});b.angle=.3;const r=stepCoupledCargo(b,c,.005)[0];const si=Math.sin(.3),co=Math.cos(.3);check(approx(r.boardFx,r.normal*si-r.friction*co),r);check(approx(r.boardFy,-r.normal*co-r.friction*si),r);return 'Fx/Fy contact pair balanced';});
+add('L02: static friction holds jar on gentle incline',()=>{const b=board(),c=platform({angle:.2,muStatic:.6,muKinetic:.35});b.angle=.2;const x=c.jars[0].x;for(let i=0;i<100;i++)stepCoupledCargo(b,c,.005);check(approx(c.jars[0].x,x),c.jars[0].x);check(c.jars[0].mode==='sticking');return 'position unchanged';});
+add('L02: static friction applies nonzero equal-opposite tangential force',()=>{const b=board(),c=platform({angle:.2,muStatic:.6,muKinetic:.35});b.angle=.2;const r=stepCoupledCargo(b,c,.005)[0];check(Math.abs(r.friction)>3,r.friction);return `${r.friction.toFixed(3)} N`;});
+add('L02: lower friction leads to jar sliding and board reaction',()=>{const b=board(),c=platform({angle:.38,muStatic:.05,muKinetic:0});b.angle=.38;const x=c.jars[0].x;const r=stepCoupledCargo(b,c,.005);check(c.jars[0].x<x && r[0].normal>0,r[0]);check(Math.abs(b.force.x)>1);return `Δx=${(c.jars[0].x-x).toExponential(2)} m`;});
+add('L02: faster board horizontal acceleration changes sliding drive',()=>{const a=board(),b=board();b.acc.x=5;const x=platform({muStatic:0,muKinetic:0}),y=platform({muStatic:0,muKinetic:0});stepCoupledCargo(a,x,.01);stepCoupledCargo(b,y,.01);check(y.jars[0].v<x.jars[0].v-.04,`${x.jars[0].v} ${y.jars[0].v}`);return `${x.jars[0].v.toFixed(3)} → ${y.jars[0].v.toFixed(3)} m/s`;});
+add('L02: board angular speed influences relative cargo acceleration',()=>{const a=board(),b=board();b.angularVelocity=3;const x=platform({muStatic:0,muKinetic:0}),y=platform({muStatic:0,muKinetic:0});stepCoupledCargo(a,x,.01);stepCoupledCargo(b,y,.01);check(y.jars[0].v>x.jars[0].v+.02,y.jars[0].v);return 'centrifugal term active';});
+add('L02: off-center normal reaction generates board torque',()=>{const b=board(),c=platform();stepCoupledCargo(b,c,.005);check(b.torque < -5,b.torque);return `${b.torque.toFixed(3)} N·m`;});
+add('L02: symmetrical jars cancel support torque',()=>{const b=board(),c=createCargoPlatform({jars:[{mass:2,x:-.4},{mass:2,x:.4}]});stepCoupledCargo(b,c,.005);check(approx(b.torque,0,1e-8),b.torque);return `${b.torque.toFixed(7)} N·m`;});
+add('L02: fallen jars cease exerting board reactions',()=>{const b=board(),c=platform();c.jars[0].fallen=true;const r=stepCoupledCargo(b,c,.005);check(r.length===0 && b.force.y===0);return 'zero reaction';});
+add('L02: edge crossing records loss and removes next-step contact',()=>{const b=board(),c=platform({muStatic:0,muKinetic:0});c.jars[0].x=1.07;c.jars[0].v=8;stepCoupledCargo(b,c,.01);check(c.jars[0].fallen && c.events.length===1,c.events);b.clearForce();stepCoupledCargo(b,c,.01);check(b.force.y===0);return c.events[0].type;});
+add('L02: coupled mode uses board-only inertial mass',()=>{const s=createIntegratedRig({cargoDynamics:'coupled'});check(s.body.m===16 && s.load.mass===24,`${s.body.m}/${s.load.mass}`);return 'board 16 kg, cargo 8 kg';});
+add('L02: coupled equilibrium includes cargo weight on supports',()=>{const s=createIntegratedRig({cargoDynamics:'coupled'}),o=advance(s,240);check(o.tensions.every(x=>x>90&&x<150),o.tensions);check(Math.abs(o.y-s.initialY)<.04,o.y);return o.tensions.map(v=>v.toFixed(1)).join(' / ')+' N';});
+add('L02: integrated board acceleration remains finite',()=>{const s=createIntegratedRig({cargoDynamics:'coupled'});s.winch.command=1;const o=advance(s,480);check([o.y,o.angle,o.x,o.motorOmega,...o.tensions].every(Number.isFinite),o);return `height ${o.y.toFixed(3)} m`;});
+add('L02: original baseline mode remains available',()=>{const s=createIntegratedRig(),o=advance(s,120);check(o.cargoMode==='baseline'&&s.body.m===24);return '24 kg compound baseline';});
+add('L02: cargo mode option validates unsupported values',()=>{let threw=false;try{createIntegratedRig({cargoDynamics:'broken'})}catch{threw=true}check(threw);return 'invalid choice rejected';});
+add('L02: contact model rejects invalid time steps',()=>{const b=board(),c=platform();let rejected=0;for(const dt of [0,-1,.03,NaN])try{stepCoupledCargo(b,c,dt);}catch{rejected++}check(rejected===4,rejected);return rejected+' rejected';});
+add('L02: numerical refinement for jar slip under constant slope',()=>{const run=dt=>{const b=board(),c=platform({muStatic:0,muKinetic:0,angle:.25});b.angle=.25;const n=Math.round(.2/dt);for(let i=0;i<n;i++)stepCoupledCargo(b,c,dt);return c.jars[0].x;};const fine=run(.001),med=run(.002),coarse=run(.004);check(Math.abs(med-fine)<Math.abs(coarse-med)*1.2,[coarse,med,fine]);return `errors ${(med-fine).toExponential(2)} / ${(coarse-med).toExponential(2)}`;});
+export function runCargoCouplingChecks(){return checks.map(({name,fn})=>{try{return {name,pass:true,observed:String(fn())}}catch(e){return {name,pass:false,observed:String(e.message||e)}}});}
