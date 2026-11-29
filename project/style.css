@@ -1721,3 +1721,147 @@ input[type="checkbox"] {
   color: #ff6262;
   font-weight: 700;
 }
+
+/* Assignment 13 mobile usability correction (2026-11-29).
+   Regular project page ONLY. Keep the tested expanded/fullscreen layout
+   and all physics code untouched. Earlier absolute HUD rules must not
+   overlap the canvas, one another, or adjacent page content on phones. */
+@media (max-width: 700px) {
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    overflow: visible;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #sim {
+    order: 0;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    flex: 0 0 auto;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameSliderPanel {
+    position: relative;
+    z-index: 1;
+    inset: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    top: auto;
+    transform: none;
+    order: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 10px;
+    gap: 8px;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameSliderPanel > :is(.game-support-control, .rope-length-control) {
+    grid-column: 1;
+    grid-row: auto;
+    grid-template-columns: minmax(66px, 24%) minmax(0, 1fr) auto;
+    min-width: 0;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameSliderPanel .winch-gear-controls,
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameSliderPanel > .rope-feedback {
+    grid-column: 1;
+    grid-row: auto;
+    max-width: none;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameSliderPanel .winch-gear-controls output {
+    max-width: none;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gamePlaybackControls,
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-navigation-corner,
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-corner-controls,
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameViewControls {
+    position: relative;
+    inset: auto;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-navigation-corner {
+    order: 3;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding: 0;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gamePlaybackControls {
+    order: 4;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    padding: 0;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-corner-controls {
+    order: 5;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: auto;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-corner {
+    position: static;
+    inset: auto;
+    bottom: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-corner .vertical-move {
+    position: static;
+    inset: auto;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameViewControls {
+    order: 6;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameViewControls button {
+    min-height: 44px;
+  }
+  /* The in-game Controls sheet must not extend behind browser chrome.
+     Scroll its contents instead of overlapping the navigation controls. */
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-info-panel {
+    position: fixed;
+    z-index: 50;
+    top: max(12px, env(safe-area-inset-top, 12px));
+    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    left: 12px;
+    right: 12px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+  }
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-info-panel .panel-close {
+    position: sticky;
+    top: 0;
+    float: right;
+    z-index: 1;
+  }
+  #gameMenu {
+    max-height: calc(100dvh - 24px);
+    width: min(480px, calc(100vw - 24px));
+    padding: 16px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
