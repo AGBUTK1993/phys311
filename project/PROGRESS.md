@@ -523,3 +523,148 @@ into the main game.
 Phase 5E.6 — Final integration work and review of
 remaining differences between advanced and original gameplay.
 
+
+## Phase 5E.6-C3 — Shared Results and Progress Management
+
+**Status:** COMPLETE — November 28, 2026.
+
+### Implementation
+
+- Added persistent performance statistics for tutorial
+  Chambers 01–04.
+- Added completed-delivery counts and fastest successful
+  delivery times.
+- Recorded peak rope tension and maximum swing angle
+  for successful tutorial deliveries.
+- Preserved Chamber 05's separate artifact-preservation
+  model, ratings, and accepted-delivery records.
+- Added direct testing-dashboard links to the Advanced
+  Hoist sidebar.
+- Added Reset All Progress with confirmation.
+- Kept existing physics engines and gameplay controls intact.
+
+### Validation
+
+- Physics regression suite: 58/58 PASS.
+- Save-system regression suite: 10/10 PASS.
+- Tutorial results and completion persistence verified.
+- Advanced Hoist preservation records unaffected.
+- Existing chamber navigation and controls verified.
+- Full-game progress reset exercised by the developer.
+
+### Screenshots
+
+- project/validation/screenshots/phase5E6C3_58_checks.png
+- project/validation/screenshots/phase5E6C3_results_cards.png
+
+### Known Architecture Distinction
+
+Chambers 01–04 currently retain their original suspension
+physics model. Chamber 05 runs the advanced rigid-body
+physics model. Shared results and navigation do not imply
+identical underlying physics implementations.
+
+### Next
+
+Phase 5E.7 — Final integration audit and physics backlog
+reconciliation.
+
+Phase 5F — Baseline physics verification and documentation.
+
+Phase 5G — Required advanced-physics expansion.
+
+
+## Phase 5E.7 — Final Integration Audit
+
+**Status:** VALIDATED — November 28, 2026
+
+### Results
+- Architecture audit: 16/16 PASS.
+- Expected integration markers verified across game,
+  physics engines, navigation, saving, and reset.
+- Existing physics and save-system regressions were
+  previously validated at 58/58 and 10/10.
+
+### Documented Limitations
+- Tutorial chambers retain the original suspension engine.
+- Advanced Hoist uses the separate rigid-body engine.
+- Ropes remain idealized massless springs.
+- Pedestal friction and generalized tipping are not
+  fully integrated into Chamber 05.
+- Preservation scoring is not a physical fracture model.
+
+### Next
+Phase 5F — Baseline numerical physics verification.
+Phase 5G — Required physics expansion.
+
+
+## Phase 5F — Baseline Numerical Physics Validation
+
+**Status:** VALIDATED — November 28, 2026
+
+### Verification Results
+- Numerical physics validation: 15/15 PASS.
+- Physics regression: 58/58 PASS.
+- Saved-progress regression: 10/10 PASS.
+- Architecture audit: 16/16 PASS.
+
+### Physics Validated
+- Rigid-body moments of inertia and torque.
+- Numerical integration and timestep convergence.
+- Rope tension, slack behavior, and failure thresholds.
+- Spring energy and damping behavior.
+- Advanced Hoist equilibrium and numerical stability.
+
+### Documentation
+- PHYSICS_VALIDATION_5F.md
+- INTEGRATION_AUDIT_5E7.md
+- PHYSICS_BACKLOG.md
+
+### Evidence
+- project/validation/screenshots/phase5F_numerical_validation.png
+
+### Next
+Phase 5G — Required Advanced Physics Expansion.
+
+G01: Nonuniform mass distributions and
+off-center centers of mass.
+
+
+## Phase 5G01 — Nonuniform Mass Distributions
+
+**Status:** VALIDATED — November 28, 2026
+
+### Implementation
+- Composite mass distributions with concentrated inclusions.
+- Two-dimensional center-of-mass calculations.
+- Moment of inertia using the parallel-axis theorem.
+- Correct attachment coordinates relative to the COM.
+- Force-induced torque and angular acceleration.
+- Integration with the existing rigid-body solver.
+- Interactive demonstration with adjustable mass and position.
+
+### Validation
+- G01 automated physics tests: 18/18 PASS.
+- Interactive demonstration verified.
+- Right-heavy artifact rotated -76.98 degrees in 1.5 s.
+- Total demonstration mass: 6.00 kg.
+- COM displacement: 0.267 m.
+- Moment of inertia: 2.520 kg m^2.
+
+### Evidence
+- project/validation/screenshots/phase5G01_18_checks.png
+- project/validation/screenshots/phase5G01_mass_demo.png
+
+### Remaining Integration
+- Apply composite mass distributions to playable artifacts.
+- Adapt contact geometry and response for off-center COM.
+- Retain automated G01 tests in future regressions.
+
+### Next
+Phase 5G02 — Multiple Artifacts and Compound Loads.
+
+## Phase 5G02 — Compound Loads
+- Implemented compound-load physics for multiple rigidly secured artifacts.
+- Added G02 automated verification suite (23/23 checks passing).
+- Added canopic-jar demonstration showing combined mass, COM, and inertia changes under different load arrangements.
+- Validation complete.
