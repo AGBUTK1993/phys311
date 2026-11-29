@@ -765,3 +765,24 @@ Phase 5G05 — Distributed-Mass Rope Dynamics.
 
 ### Next
 Phase 5G06 — Dynamic Winches and Motor Torque.
+
+
+## Phase 5G06.5 — Physics Laboratory Organization
+
+The demonstration sources and their standalone tests now live under `demos/demo01/` through `demos/demo06/`. Demo validation reports are under `validation/demo-reports/`. Shared physics engines remain under `engine/`. This is a file organization and presentation change, not a physics-model replacement.
+
+
+## Phase 5G06.5 — Physics Laboratory Organization
+
+**Status:** VALIDATED — November 28, 2026
+
+- Reorganized G01–G06 demonstrations into dedicated folders.
+- Added Physics Laboratory selection screen.
+- Added live physics-test dialogs within demonstrations.
+- Added interactive, typeset equations beneath demos.
+- Preserved simulation controls and underlying engines.
+- Verified laboratory navigation and existing checks.
+
+### Next
+Phase 5G06.6 — Foundational Physics Laboratory.
+Phase 5G07 — Pulley dynamics and mechanical advantage.

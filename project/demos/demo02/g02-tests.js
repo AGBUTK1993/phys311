@@ -1,0 +1,36 @@
+import {computeCompoundLoad as calc,createCompoundBody,compoundDesignPointToBodyLocal,compoundDesignPointToWorld,compoundForceTorque} from '../../engine/compound-load.js';
+import {computeMassDistribution} from '../../engine/mass-distribution.js';
+import {stepRigidBody} from '../../engine/rigid-body-integrator.js';
+const close=(a,b,t=1e-9)=>Number.isFinite(a)&&Math.abs(a-b)<=t;
+export function runG02Tests(){
+  const tests=[];
+  const add=(name,fn)=>{try{const r=fn();tests.push({name,pass:r.pass===true,observed:String(r.observed),expected:String(r.expected)});}catch(e){tests.push({name,pass:false,observed:`ERROR: ${e.message}`,expected:'No exception'});}};
+  const base={name:'Carrying board',type:'rectangle',mass:4,width:2,height:.4,x:0,y:0};
+  const jar=(x,m=1,y=0)=>({name:'Jar',type:'disk',mass:m,radius:.12,x,y});
+  const load=(jars=[])=>calc([base,...jars]);
+  const describe=d=>`M=${d.mass.toFixed(6)}, cx=${d.com.x.toFixed(6)}, I=${d.inertia.toFixed(6)}`;
+  add('Platform mass and COM',()=>{const d=load();return{pass:close(d.mass,4)&&close(d.com.x,0),observed:describe(d),expected:'M=4, COM x=0'};});
+  add('Rectangle intrinsic rotational inertia',()=>{const d=load();return{pass:close(d.inertia,4*(4+.16)/12),observed:d.inertia,expected:4*(4+.16)/12};});
+  add('Four equal jars add exactly four kilograms',()=>{const d=load([jar(-.75),jar(-.25),jar(.25),jar(.75)]);return{pass:close(d.mass,8),observed:d.mass,expected:8};});
+  add('Symmetric four-jar arrangement remains balanced',()=>{const d=load([jar(-.75),jar(-.25),jar(.25),jar(.75)]);return{pass:close(d.com.x,0)&&close(d.com.y,0),observed:JSON.stringify(d.com),expected:'(0,0)'};});
+  add('Shift jars right moves COM right',()=>{const d=load([jar(0),jar(.25),jar(.5),jar(.75)]);return{pass:close(d.com.x,1.5/8),observed:d.com.x,expected:1.5/8};});
+  add('Shift jars left mirrors COM',()=>{const d=load([jar(0),jar(-.25),jar(-.5),jar(-.75)]);return{pass:close(d.com.x,-1.5/8),observed:d.com.x,expected:-1.5/8};});
+  add('Doubling one jar mass shifts COM towards it',()=>{const d=load([jar(-.5),jar(.5,2)]);return{pass:close(d.mass,7)&&close(d.com.x,.5/7),observed:describe(d),expected:'M=7, cx=1/14'};});
+  add('Disk intrinsic inertia included',()=>{const d=load([jar(0,2)]);return{pass:close(d.inertia,4*4.16/12+.5*2*.12**2),observed:d.inertia,expected:4*4.16/12+.0144};});
+  add('Parallel-axis theorem for displaced cargo',()=>{const d=load([jar(1,2)]);const expect=4*4.16/12+.5*2*.12**2+4*(1/3)**2+2*(2/3)**2;return{pass:close(d.inertia,expect),observed:d.inertia,expected:expect};});
+  add('Two-dimensional COM includes vertical cargo offsets',()=>{const d=load([jar(.5,1,.6),jar(-.5,1,.2)]);return{pass:close(d.com.x,0)&&close(d.com.y,.8/6),observed:JSON.stringify(d.com),expected:'(0, 0.8/6)'};});
+  add('Identical separated loads increase inertia',()=>{const a=load([jar(0),jar(0)]),b=load([jar(-.75),jar(.75)]);return{pass:b.inertia>a.inertia,observed:`I centered ${a.inertia}, spread ${b.inertia}`,expected:'Spread > centered'};});
+  add('Component permutation leaves mechanics unchanged',()=>{const a=calc([base,jar(-.5),jar(.8,2)]),b=calc([jar(.8,2),base,jar(-.5)]);return{pass:close(a.mass,b.mass)&&close(a.com.x,b.com.x)&&close(a.inertia,b.inertia),observed:describe(a),expected:'Identical mass, COM, inertia'};});
+  add('Design-origin translation leaves inertia invariant',()=>{const a=load([jar(.7)]),b=calc([{...base,x:4,y:3},jar(4.7,1,3)]);return{pass:close(a.inertia,b.inertia)&&close(b.com.x-a.com.x,4)&&close(b.com.y-a.com.y,3),observed:`I=${a.inertia} vs ${b.inertia}`,expected:'Same I; COM shifted (4,3)'};});
+  add('G01 point inclusion equivalent to G02 point component',()=>{const g=computeMassDistribution({substrate:{mass:4,width:2,height:.4},inclusions:[{mass:2,x:.6,y:0}]}),d=calc([base,{mass:2,x:.6,y:0,type:'point'}]);return{pass:close(g.mass,d.mass)&&close(g.com.x,d.com.x)&&close(g.inertia,d.inertia),observed:describe(d),expected:'G01 mass, COM, inertia'};});
+  add('Compound body uses computed inertia and inverse mass',()=>{const d=load([jar(.8)]),b=createCompoundBody(d);return{pass:close(b.m,d.mass)&&close(b.inertia,d.inertia)&&close(b.invMass,1/d.mass),observed:`m=${b.m}, I=${b.inertia}`,expected:'Compound physical values'};});
+  add('Design attachment local transform subtracts COM',()=>{const d=load([jar(.8)]),p=compoundDesignPointToBodyLocal(d,{x:0,y:.2});return{pass:close(p.x,-d.com.x)&&close(p.y,.2),observed:JSON.stringify(p),expected:`(${-d.com.x},.2)`};});
+  add('Attachment world transformation respects rotation',()=>{const d=load([jar(.8)]),b=createCompoundBody(d,{x:2,y:3});b.angle=Math.PI/2;const p=compoundDesignPointToWorld(b,{x:0,y:0});return{pass:close(p.x,2)&&close(p.y,3-d.com.x),observed:JSON.stringify(p),expected:`(2,${3-d.com.x})`};});
+  add('Balanced compound force at origin produces zero torque',()=>{const d=load([jar(-.6),jar(.6)]);return{pass:close(compoundForceTorque(d,{x:0,y:0},{x:0,y:12}),0),observed:compoundForceTorque(d,{x:0,y:0},{x:0,y:12}),expected:0};});
+  add('Off-center load creates predicted clockwise torque',()=>{const d=load([jar(.8,2)]),tau=compoundForceTorque(d,{x:0,y:0},{x:0,y:12});return{pass:close(tau,-12*d.com.x),observed:tau,expected:-12*d.com.x};});
+  add('Rotational integration uses compound inertia',()=>{const d=load([jar(.8,2)]),b=createCompoundBody(d),tau=compoundForceTorque(d,{x:0,y:0},{x:0,y:12});b.applyForceAtLocalPoint({x:0,y:12},compoundDesignPointToBodyLocal(d,{x:0,y:0}));stepRigidBody(b,.02);return{pass:close(b.angularAcceleration,tau/d.inertia)&&close(b.angularVelocity,.02*tau/d.inertia)&&close(b.acc.y,12/d.mass),observed:`alpha=${b.angularAcceleration}, ay=${b.acc.y}`,expected:`alpha=${tau/d.inertia}, ay=${12/d.mass}`};});
+  add('Zero/negative component mass rejected',()=>{let n=0;for(const m of [0,-1])try{calc([base,jar(.4,m)]);}catch{n++}return{pass:n===2,observed:n,expected:2};});
+  add('Invalid shapes and nonfinite values rejected',()=>{let n=0;for(const c of [{...base,type:'triangle'},{...base,width:0},{...base,x:Infinity}])try{calc([c]);}catch{n++}return{pass:n===3,observed:n,expected:3};});
+  add('No cargo retains G01 uniform substrate physics',()=>{const d=load(),g=computeMassDistribution({substrate:{mass:4,width:2,height:.4}});return{pass:close(d.inertia,g.inertia)&&close(d.mass,g.mass),observed:d.inertia,expected:g.inertia};});
+  return {passed:tests.filter(t=>t.pass).length,total:tests.length,tests};
+}

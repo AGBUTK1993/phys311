@@ -1,0 +1,12 @@
+/* Display native MathML below the simulation AND its controls, not in the sidebar. */
+.lab-equations-wide{box-sizing:border-box;margin:22px 0 32px;padding:20px;background:#102e36;border:1px solid #597a7c;border-radius:10px;color:#e0e9e6;font:15px system-ui;max-width:100%;}
+.lab-equations-wide h2{margin:0 0 8px;color:#f3d18e;font-size:23px}
+.lab-equations-intro{color:#bfd3d1;line-height:1.55;margin:0 0 18px}
+.lab-equations-wide .lab-formulas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lab-equations-wide .lab-eq{display:flex;flex-direction:column;gap:9px;padding:16px;background:#08242c;border:1px solid #35565d;border-radius:8px;min-width:0}
+.lab-equations-wide .lab-eq h3{color:#ead19e;font-size:16px;margin:0;font-weight:650}
+.lab-equations-wide .lab-eq-math{font-size:clamp(19px,2.15vw,29px);color:#f8e8c3;padding:12px 4px;overflow-x:auto;text-align:center}
+.lab-equations-wide math{font-family:'Cambria Math','STIX Two Math',serif;margin:0 auto;max-width:100%}
+.lab-equations-wide .lab-eq-value{font-size:18px;color:#89e4bd}
+.lab-equations-wide .lab-eq p{color:#b9d0cc;font-size:13px;line-height:1.5;margin:0}
+@media(max-width:750px){.lab-equations-wide .lab-formulas{grid-template-columns:1fr}.lab-equations-wide{padding:13px}}

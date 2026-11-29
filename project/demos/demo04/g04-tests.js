@@ -1,0 +1,36 @@
+import {createMaterialRope as make,sampleMaterialRope as sample,createRopePayload as payload,simulateRopePayload as simulate,ropeStatics as statics, ROPE_PROFILES} from '../../engine/material-rope.js';
+const near=(a,b,t=1e-7)=>Number.isFinite(a)&&Math.abs(a-b)<=t;
+export function runG04Tests(){
+const tests=[];const add=(name,fn)=>{try{const [pass,observed,expected]=fn();tests.push({name,pass:Boolean(pass),observed:String(observed),expected:String(expected)});}catch(e){tests.push({name,pass:false,observed:'ERROR '+e.message,expected:'No exception'});}};
+add('Three material presets exposed',()=>[Object.keys(ROPE_PROFILES).length===3,Object.keys(ROPE_PROFILES).join(', '),'flax, palm, linen']);
+add('Circular cross-section area',()=>{const r=make({diameter:.01});return[near(r.area,Math.PI*.01**2/4),r.area,Math.PI*.01**2/4];});
+add('Axial stiffness follows EA/L',()=>{const r=make({youngModulus:1e8,length:2,diameter:.004});return[near(r.stiffness,1e8*r.area/2),r.stiffness,1e8*r.area/2];});
+add('Double rope length halves stiffness',()=>{const a=make({length:2}),b=make({length:4});return[near(a.stiffness/b.stiffness,2),a.stiffness/b.stiffness,2];});
+add('Double diameter quadruples stiffness',()=>{const a=make({diameter:.004}),b=make({diameter:.008});return[near(b.stiffness/a.stiffness,4),b.stiffness/a.stiffness,4];});
+add('Double diameter quadruples breaking force',()=>{const a=make({diameter:.004}),b=make({diameter:.008});return[near(b.breakingStrength/a.breakingStrength,4),b.breakingStrength/a.breakingStrength,4];});
+add('Material tensile strength changes breaking force',()=>{const a=make({material:'palm'}),b=make({material:'linen'});return[b.breakingStrength>a.breakingStrength,`${a.breakingStrength.toFixed(1)} / ${b.breakingStrength.toFixed(1)}`,'linen > palm'];});
+add('Slack rope does not push',()=>{const r=make();return[sample(r,{extension:-.2,extensionRate:10}).tension===0, r.peakTension,0];});
+add('Unstretched rope remains slack at negative rate',()=>{const r=make();return[sample(r,{extension:0,extensionRate:-10}).tension===0,r.peakTension,0];});
+add('Hooke force at static extension',()=>{const r=make(),x=.0005,s=sample(r,{extension:x});return[near(s.tension,r.stiffness*x),s.tension,r.stiffness*x];});
+add('Stored elastic energy is kx²/2',()=>{const r=make(),x=.0005,s=sample(r,{extension:x});return[near(s.energy,.5*r.stiffness*x*x),s.energy,.5*r.stiffness*x*x];});
+add('Damping contribution increases under stretching speed',()=>{const a=make(),b=make(),x=.0005;const lo=sample(a,{extension:x,extensionRate:0}),hi=sample(b,{extension:x,extensionRate:.1});return[hi.tension>lo.tension,[lo.tension,hi.tension].join(' < '),'increased tension'];});
+add('Damping resists unloading',()=>{const a=make(),b=make(),x=.0005;const lo=sample(a,{extension:x,extensionRate:0}),hi=sample(b,{extension:x,extensionRate:-.1});return[hi.tension<lo.tension,[hi.tension,lo.tension].join(' < '),'lower unloading tension'];});
+add('Tension-only clamps negative Kelvin–Voigt force',()=>{const r=make({dampingRatio:.8});const s=sample(r,{extension:.00001,extensionRate:-10});return[s.tension===0,s.tension,0];});
+add('Zero damping is purely elastic',()=>{const r=make({dampingRatio:0}),s=sample(r,{extension:.0005,extensionRate:8});return[near(s.tension,r.stiffness*.0005),s.tension,r.stiffness*.0005];});
+add('Damping scales with sqrt(stiffness×mass)',()=>{const a=make({effectiveMass:2}),b=make({effectiveMass:8});return[near(b.damping/a.damping,2),b.damping/a.damping,2];});
+add('Static equilibrium is mg/k',()=>{const r=make(),s=statics(r,3);return[near(s.extension,3*9.81/r.stiffness),s.extension,3*9.81/r.stiffness];});
+add('Equilibrium stress is weight divided by area',()=>{const r=make(),s=statics(r,3);return[near(s.stress,3*9.81/r.area),s.stress,3*9.81/r.area];});
+add('Safety factor decreases with mass',()=>{const r=make();return[statics(r,6).safetyFactor<statics(r,3).safetyFactor,[statics(r,3).safetyFactor,statics(r,6).safetyFactor].join(' → '),'decreases'];});
+add('Wear reduces allowed tension',()=>{const a=make(),b=make({strengthFactor:.5});return[near(a.breakingStrength/b.breakingStrength,2),a.breakingStrength/b.breakingStrength,2];});
+add('Break on tensile stress exceedance',()=>{const r=make({tensileStrength:1e4});const s=sample(r,{extension:.003,time:.3});return[r.broken&&s.justBroke&&r.breakReason==='tensile-stress'&&r.breakTime===.3,r.breakReason,'tensile-stress'];});
+add('Broken rope transmits zero force afterward',()=>{const r=make({tensileStrength:1e4});sample(r,{extension:.003});const s=sample(r,{extension:.001});return[s.tension===0&&!s.justBroke,s.tension,0];});
+add('Failure strain acts independently of stress',()=>{const r=make({youngModulus:1e4,tensileStrength:1e10,failureStrain:.001});sample(r,{extension:.003});return[r.broken&&r.breakReason==='failure-strain',r.breakReason,'failure-strain'];});
+add('Failure threshold respects equality',()=>{const r=make({tensileStrength:1e7,youngModulus:1e7,dampingRatio:0,failureStrain:1});const ext=r.breakingStrength/r.stiffness;const s=sample(r,{extension:ext});return[!s.broken, s.broken,'false'];});
+add('Free fall during slack matches gravity',()=>{const r=make(),w=payload({rope:r,mass:3,initialExtension:-1});simulate(w,.1,.001);return[near(w.v,9.81*.1,1e-9),w.v,.981];});
+add('Loaded rope settles near static equilibrium',()=>{const r=make({youngModulus:5e6,diameter:.01,dampingRatio:.8,tensileStrength:1e9}),w=payload({rope:r,mass:2,initialExtension:2*9.81/r.stiffness});simulate(w,2,.0005);const target=statics(r,2).extension;return[near(w.x,target,1e-6),w.x,target];});
+add('Damped response has lower final speed than undamped',()=>{const build=z=>{const r=make({youngModulus:2e6,diameter:.01,dampingRatio:z,tensileStrength:1e9}),w=payload({rope:r,mass:3,initialExtension:0,initialSpeed:0});simulate(w,1.5,.0005);return w;};const a=build(0),b=build(.25);return[Math.abs(b.v)<Math.abs(a.v),`${a.v} vs ${b.v}`,'damped speed smaller'];});
+add('Time step refinement converges on payload trajectory',()=>{const go=dt=>{const r=make({youngModulus:2e6,diameter:.01,tensileStrength:1e9,dampingRatio:.15}),w=payload({rope:r,mass:3,initialExtension:.01,initialSpeed:.1});simulate(w,.2,dt);return w.x;};const a=go(.002),b=go(.001),c=go(.0005),ratio=(a-b)/(b-c);return[Math.abs(ratio-2)<.1,ratio,'approximately 2'];});
+add('Invalid physical parameters are rejected',()=>{let n=0;for(const v of [{diameter:0},{length:-1},{youngModulus:NaN},{tensileStrength:0},{dampingRatio:-.1},{failureStrain:0},{effectiveMass:0},{strengthFactor:0},{material:'unknown'}])try{make(v)}catch{n++}return[n===9,n,9];});
+add('Invalid simulation timestep rejected',()=>{const w=payload({rope:make()});let n=0;for(const dt of [0,-1,.03])try{simulate(w,.1,dt)}catch{n++}return[n===3,n,3];});
+return {passed:tests.filter(x=>x.pass).length,total:tests.length,tests};
+}

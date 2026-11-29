@@ -410,3 +410,6 @@
 @media (prefers-reduced-motion: reduce) {
     .advanced-hoist-card { transition: none; }
 }
+
+.physics-laboratory-card { border-style:dashed; border-color:#d6ae67; }
+.physics-laboratory-card .chamber-preview { background:linear-gradient(145deg,#16353b,#473622); }
