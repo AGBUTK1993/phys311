@@ -1734,6 +1734,7 @@ input[type="checkbox"] {
     gap: 8px;
     overflow: visible;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #sim {
     order: 0;
     width: 100%;
@@ -1741,6 +1742,7 @@ input[type="checkbox"] {
     max-width: 100%;
     flex: 0 0 auto;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameSliderPanel {
     position: relative;
     z-index: 1;
@@ -1760,21 +1762,25 @@ input[type="checkbox"] {
     padding: 10px;
     gap: 8px;
   }
-  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameSliderPanel > :is(.game-support-control, .rope-length-control) {
+
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameSliderPanel> :is(.game-support-control, .rope-length-control) {
     grid-column: 1;
     grid-row: auto;
     grid-template-columns: minmax(66px, 24%) minmax(0, 1fr) auto;
     min-width: 0;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameSliderPanel .winch-gear-controls,
-  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameSliderPanel > .rope-feedback {
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameSliderPanel>.rope-feedback {
     grid-column: 1;
     grid-row: auto;
     max-width: none;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameSliderPanel .winch-gear-controls output {
     max-width: none;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gamePlaybackControls,
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-navigation-corner,
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-corner-controls,
@@ -1791,24 +1797,28 @@ input[type="checkbox"] {
     min-width: 0;
     margin: 0;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-navigation-corner {
     order: 3;
     justify-content: flex-start;
     flex-wrap: wrap;
     padding: 0;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gamePlaybackControls {
     order: 4;
     justify-content: flex-end;
     flex-wrap: wrap;
     padding: 0;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-corner-controls {
     order: 5;
     display: flex;
     justify-content: space-between;
     pointer-events: auto;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-corner {
     position: static;
     inset: auto;
@@ -1818,10 +1828,12 @@ input[type="checkbox"] {
     gap: 6px;
     pointer-events: auto;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-corner .vertical-move {
     position: static;
     inset: auto;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameViewControls {
     order: 6;
     display: flex;
@@ -1830,9 +1842,11 @@ input[type="checkbox"] {
     flex-wrap: wrap;
     gap: 6px;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #gameViewControls button {
     min-height: 44px;
   }
+
   /* The in-game Controls sheet must not extend behind browser chrome.
      Scroll its contents instead of overlapping the navigation controls. */
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-info-panel {
@@ -1851,17 +1865,32 @@ input[type="checkbox"] {
     -webkit-overflow-scrolling: touch;
     padding: 16px;
   }
+
   .game-area.touch-layout:not(:fullscreen):not(.is-expanded) .game-info-panel .panel-close {
     position: sticky;
     top: 0;
     float: right;
     z-index: 1;
   }
+
   #gameMenu {
     max-height: calc(100dvh - 24px);
     width: min(480px, calc(100vw - 24px));
     padding: 16px;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Assignment 13: stabilize regular-page canvas after phone rotation.
+   The prior mobile override sets height:auto, which allows the canvas's
+   changing intrinsic bitmap ratio to change layout after orientation swaps.
+   Keep CSS display height explicit; the render buffer still scales with DPR. */
+@media (max-width: 700px) {
+  .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #sim {
+    width: 100%;
+    height: clamp(280px, 52dvh, 620px);
+    aspect-ratio: auto;
+    min-height: 0;
   }
 }
