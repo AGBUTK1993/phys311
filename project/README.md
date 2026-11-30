@@ -30,7 +30,9 @@ The suspension engine uses a fixed physics step (normally **1/240 s**) and a hal
 | Damping work ledger | Fixed pivot, γ=0.35 s⁻¹, 60 s | Mechanical energy lost ≈ integrated dissipative work | Loss **1.173281227 J** vs ledger **1.173264245 J** |
 | Canopic Jar Hoist regression | Local/browser integration suite | Checks for specific model and gameplay invariants | **75/75 reported passing** in browser; distinct from the four numerical studies above |
 
-See [VALIDATION.md](VALIDATION.md) for method, full DT table, stress run, unresolved checks and model limitations. Reproduce with `node project/convergence.js` and `node project/final-validation-headless.js` from the repository root.
+Supplementary headless checks using the existing point-body engine measured **500/500** resolved isolated collision impulses, maximum relative momentum error **1.93327×10⁻¹⁵**, and no positive kinetic-energy gain. In a 20 s spring test at DT=0.01 s, maximum energy drift was **458.865% (Euler)**, **1.51511% (Euler–Cromer)**, and **0.0227548% (Velocity Verlet)**. A separate 4/8/12/16-body collision stress survey reached **60 resolved contacts** in the 16-body case, with peak **23 contacts per timestep** and maximum absolute momentum discrepancy **4.09430×10⁻¹⁵ kg·m/s**. These values characterize specified tests, not every chamber or a global worst case.
+
+See [VALIDATION.md](VALIDATION.md) for methods, full DT and stress tables, and model limitations. Reproduce from the repository root with `node project/convergence.js`, `node project/final-validation-headless.js`, and `node project/assignment13-additional-validation.js`.
 
 ## Visitor controls and what to notice
 
@@ -54,12 +56,15 @@ Clone https://github.com/AGBUTK1993/phys311 and serve the repository with VS Cod
 ```sh
 node project/convergence.js
 node project/final-validation-headless.js
+node project/assignment13-additional-validation.js
 ```
 
 ## Known limitations
 
-The original suspension model assumes a taut massless segment and stops on slack; later dynamic-rope models remain specialized. Not every G01–G10 demonstration is fully coupled to every chamber. The integrated hoist uses staggered force coupling, and jars are constrained while supported on its board rather than independent general-purpose contact bodies. Full rope wrapping, collision stacking, free-flight jar impacts and material fracture are future research/development. Prior mobile portrait tests reported overlapping controls; current-device testing and the quantitative worst-case stress/integrator-comparison/momentum entries remain subject to final verification. See [VALIDATION.md](VALIDATION.md) for numerical boundaries.
+The original suspension model assumes a taut massless segment and stops on slack; later dynamic-rope models remain specialized. Not every G01–G10 demonstration is fully coupled to every chamber. The integrated hoist uses staggered force coupling, and jars are constrained while supported on its board rather than independent general-purpose contact bodies. Full rope wrapping, collision stacking, free-flight jar impacts and material fracture are future research/development. An earlier iPhone layout had overlapping controls and an orientation-induced canvas distortion; these were corrected with mobile-only CSS and were retested by the author on an actual iPhone in portrait, landscape and after rotation on November 29, 2026. Small presentation differences remain across orientations. The on-canvas **1 m** distance bar was visually verified. A performance/body-count degradation threshold is not established. The measured stress tests cover specified 4–16-body configurations and are not a universal worst-case guarantee. See [VALIDATION.md](VALIDATION.md) for numerical boundaries.
 
 ## References and project credits
 
-Physics reference: John R. Taylor, *Classical Mechanics* (2005), especially Chapters 3–5 and 10 for center of mass, energy, oscillations, and rigid-body rotation. Numerical validation follows the PHYS 311 course assignment requirements. All measured results should be independently reproduced before submission. Any external assets and references used in the final project should be credited accurately.
+Physics reference: John R. Taylor, *Classical Mechanics* (2005), especially Chapters 3–5 and 10 for center of mass, energy, oscillations, and rigid-body rotation. Numerical validation follows the PHYS 311 course assignment requirements. The measured headless results were reproduced in a local Node.js terminal, and the 75 integration checks were confirmed in the browser. 
+
+**Development assistance:** OpenAI's ChatGPT was used for assistance with JavaScript development, physics implementations, debugging, and automated testing. I directed the project's design and development goals, selected and evaluated features, conducted testing, and reviewed the simulation results. I did as much coding as I could, but had help learning and figuring out the coding concepts I used. 

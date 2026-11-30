@@ -906,3 +906,12 @@ Phase L03 — Playable Chamber Integration.
 Integrated Canopic Jar Hoist into Chamber Select, delivery evaluation and persistent progress. Safe delivery requires settled board contact, both ropes intact, and all four jars retained. Browser acceptance passed, including navigation, successful delivery, saved results and isolation of the original five chambers. Combined integration dashboard reported **75/75 PASS**. Source details: `validation/demo-reports/L03_GAMEPLAY_INTEGRATION.md`. The underlying solver's documented coupled-model approximations remain in force.
 
 Final Assignment 13: use `convergence.js`, `final-validation-headless.js`, `VALIDATION.md` and the revised `README.md` for reproducible numerical evidence. Other rubric items are individually audited; passing gameplay regression does not imply completion of the assignment's momentum, integrator-comparison, mobile and accessibility checks.
+
+
+## 2026-11-29 — Final Assignment 13 numerical and usability validation
+
+- Ran headless `convergence.js` and `final-validation-headless.js` locally. Pendulum convergence order approximately 2.01683; 60 s conservative drift approximately 0.001419%; small-angle period error approximately 0.01539%; fixed-support damping-ledger discrepancy approximately 1.69826×10⁻⁵ J.
+- Ran `assignment13-additional-validation.js`: 500/500 isolated impulses; maximum relative momentum error 1.93327×10⁻¹⁵; Euler/Euler–Cromer/Verlet maximum spring-energy deviations 458.865% / 1.51511% / 0.0227548%; 4, 8, 12 and 16-body collision stress cases. Reports and screenshots saved under `validation/`.
+- Re-ran the combined Canopic Jar Hoist checks: **75/75 PASS**. Verified original four chambers, expansion/navigation, keyboard controls and calibrated 1 m scale.
+- Deployed mobile-only layout and rotation corrections; tested the public site on iPhone in portrait and landscape and accepted the final state with minor presentational imperfections.
+- Final graded release remains feature-frozen. Documentation review, any required course-policy attribution, and Canvas submission verification are separate closing tasks.

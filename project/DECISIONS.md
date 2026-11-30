@@ -157,3 +157,17 @@ Planned: Complete mobile layout verification and make additional interface impro
 Did: Tested the deployed game on an iPhone and identified overlapping controls in portrait orientation. Deferred further interface changes until after the required Module 12 submission.
 
 Why: The current desktop implementation and numerical validation are sufficiently developed for the beta milestone. Additional CSS changes could introduce regressions immediately before submission. Mobile compatibility remains an outstanding improvement rather than a completed verification.
+
+## 2026-11-29 — Assignment 13 release freeze and usability corrections
+
+Decision: Freeze new gameplay features during the final grading release. Permit only explicit rubric requirements, defect fixes, reproducible testing and documentation. Post-submission experiments belong on a separate development branch until grading is complete.
+
+SHOULD-tier retrospective (proposal): Tension and motion-speed readouts are present. Fine/Normal/Fast winch gears and rope-length controls support adjustable challenge conditions. The renderer has motion-trail support (`renderer.showTrails`); its visibility in every chamber has not been established by this audit, so it is not asserted as universally enabled. Keyboard, mouse and touch behaviors received manual acceptance checks; not every conceivable initial condition was exhausted.
+
+Subtraction pass: Keep diagnostic overlays collapsible and put controls in separate responsive rows, rather than layering extra explanatory elements across the simulation. Cosmetic flourishes in the Egyptian design remain but do not replace physical labels, force/tension measurements or the distance scale. This documents the verified decluttering of controls, not a claim that every decorative asset was removed.
+
+Mobile: Fixed overlapping touch controls and an orientation-related compressed canvas using phone-scoped CSS. Author retested the deployed site in portrait/landscape and accepted minor residual presentation issues.
+
+Scale: Added a camera-calibrated 1 m ruler in the renderer, positioned to avoid the Fullscreen button.
+
+Release: Default to the explanatory project page; retain expanded view for gameplay. Preserve 75/75 integration regression behavior and defer further optional mechanics.

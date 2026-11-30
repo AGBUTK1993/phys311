@@ -35,6 +35,17 @@
         </section>
         <p>Alex Bebb — PHYS 311</p>
 
+
+        <p>
+            Project documentation:
+            <a href="./README.md">README</a>
+            |
+            <a href="https://github.com/AGBUTK1993/phys311" target="_blank" rel="noopener noreferrer">
+                GitHub repository
+            </a>
+        </p>
+
+
         <p id="status">Loading JavaScript…</p>
 
         <div class="controls">
@@ -418,20 +429,34 @@
                             <h2>05 — Advanced Hoist</h2>
                             <p>Two ropes, rigid-body rotation, physical pedestal contact, and artifact preservation.</p>
                             <span id="advanced-chamber-progress" aria-live="polite">Available</span>
-                            <p id="advanced-chamber-detail" class="advanced-chamber-detail">Opens the advanced physics scene.</p>
+                            <p id="advanced-chamber-detail" class="advanced-chamber-detail">Opens the advanced physics
+                                scene.</p>
                         </div>
                     </button>
                     <!-- I04 integrated trial is an additional experimental chamber; original progress unchanged. -->
                     <button id="integrated-hoist-button" class="advanced-hoist-card" type="button"
-                        onclick="window.location.href='integration/index.html'" aria-label="Open integrated hoist trial">
-                        <div class="chamber-preview advanced-hoist-preview"><span>Integrated mechanics · experimental</span></div>
-                        <div class="chamber-card-info"><h2>Canopic Jar Hoist</h2>
-                            <p>Motor, pulley, material ropes, shifting cargo, rigid-body dynamics and pedestal contact in a shared physics step.</p>
-                            <span id="integrated-chamber-progress">Available</span><p id="integrated-chamber-detail" class="advanced-chamber-detail">Deliver all four jars safely.</p></div>
+                        onclick="window.location.href='integration/index.html'"
+                        aria-label="Open integrated hoist trial">
+                        <div class="chamber-preview advanced-hoist-preview"><span>Integrated mechanics ·
+                                experimental</span></div>
+                        <div class="chamber-card-info">
+                            <h2>Canopic Jar Hoist</h2>
+                            <p>Motor, pulley, material ropes, shifting cargo, rigid-body dynamics and pedestal contact
+                                in a shared physics step.</p>
+                            <span id="integrated-chamber-progress">Available</span>
+                            <p id="integrated-chamber-detail" class="advanced-chamber-detail">Deliver all four jars
+                                safely.</p>
+                        </div>
                     </button>
-                    <button id="physics-laboratory-button" class="advanced-hoist-card physics-laboratory-card" type="button" onclick="window.location.href='demos/index.html'" aria-label="Open the Physics Laboratory">
+                    <button id="physics-laboratory-button" class="advanced-hoist-card physics-laboratory-card"
+                        type="button" onclick="window.location.href='demos/index.html'"
+                        aria-label="Open the Physics Laboratory">
                         <div class="chamber-preview advanced-hoist-preview"><span>⚙ Physics Laboratory</span></div>
-                        <div class="chamber-card-info"><h2>Physics Laboratory</h2><p>Interactive equations, experimental demonstrations, and independently verifiable physics tests.</p><span>Explore experiments</span></div>
+                        <div class="chamber-card-info">
+                            <h2>Physics Laboratory</h2>
+                            <p>Interactive equations, experimental demonstrations, and independently verifiable physics
+                                tests.</p><span>Explore experiments</span>
+                        </div>
                     </button>
                 </div>
 
@@ -450,15 +475,14 @@
 
     <!-- 5E.6-C: Advanced Hoist runs in the main game's full-window shell.
          The iframe retains the full independently validated physics engine. -->
-    <section id="advanced-game-shell" class="advanced-game-shell" hidden
-             aria-label="Advanced Hoist gameplay">
+    <section id="advanced-game-shell" class="advanced-game-shell" hidden aria-label="Advanced Hoist gameplay">
         <header class="advanced-game-toolbar">
             <strong>05 — Advanced Hoist</strong>
             <span id="advanced-game-save-status" role="status" aria-live="polite">Two-rope rigid-body chamber</span>
             <button id="advanced-game-return" type="button">Back to Chamber Select</button>
         </header>
-        <iframe id="advanced-game-frame" title="Advanced Hoist two-rope physics gameplay"
-                loading="eager" allow="fullscreen"></iframe>
+        <iframe id="advanced-game-frame" title="Advanced Hoist two-rope physics gameplay" loading="eager"
+            allow="fullscreen"></iframe>
     </section>
     <link rel="stylesheet" href="./advanced-game-shell.css">
     <script src="./advanced-game-shell.js" defer></script>

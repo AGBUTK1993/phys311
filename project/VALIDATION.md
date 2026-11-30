@@ -1,6 +1,6 @@
 # The Burial Shaft — Assignment 13 validation
 
-**Prepared November 29, 2026.** The measurements in the first three sections below were run against the actual `engine/suspension.js` in ZIP #21, with Node.js 22. The original five story chambers and the advanced Canopic Jar Hoist have additional independent tests; passing those tests does **not** substitute for this report's specific numerical claims.
+**Prepared November 29, 2026.** The measurements in the first three sections below were run against the actual `engine/suspension.js` in ZIP #21, with Node.js in a headless terminal (runtime version not independently recorded in this report). The original five story chambers and the advanced Canopic Jar Hoist have additional independent tests; passing those tests does **not** substitute for this report's specific numerical claims.
 
 ## B1 — Headless timestep convergence
 
@@ -72,12 +72,12 @@ Damped fixed-support test: θ₀=0.2 rad, damping coefficient γ=0.35 s⁻¹, DT
 - The measured convergence order above is limited to the smooth fixed-support case, 10 s, DT ∈ [1/960, 1/60] s. It is **not** an empirical timestep bound for every collision or multiple-rope configuration.
 - The 60-second suspension energy tests used 14,400 steps; the tested large-amplitude case is **not a global worst case**. The dense-contact measurements below probe the separate Lab 10 point-body solver, not the complete hoist or its worst possible conditions.
 - The integrated hoist employs staggered coupling and constrained on-board cargo contacts; it does not provide full independent jar free flight, multi-jar collisions, general 2D flexible cable wrapping, or fracture physics.
-- Mobile controls overlapped in an earlier iPhone portrait check (documented in `PROGRESS.md`); verify current live version on an actual phone, record fresh results and any remaining issues.
+- An earlier iPhone portrait check showed overlapping buttons and a rotation-dependent compressed canvas. Mobile-only CSS corrections were deployed to the public site and retested by the author on November 29, 2026 in portrait, landscape and after rotation. Controls and canvas were reported usable; minor orientation/layout presentation differences remain. This is manual device acceptance, not automated cross-device verification.
 - Performance/body-count degradation thresholds have **not yet been quantified** for the final version. Do not present old 4× throttle FPS data as a maximum body count.
 
 ## Additional automated regression evidence
 
-The Canopic Jar Hoist integration dashboard contains **75 checks** (58 lifting/cargo model tests and 17 gameplay/persistence checks), reported passed by the author in Chrome on November 29. Screenshot: `validation/screenshots/phase_L03_75_checks.png` if saved under that exact path. Those tests establish targeted properties, not an all-purpose proof of numerical fidelity.
+The Canopic Jar Hoist integration dashboard contains **75 checks** (58 lifting/cargo model tests and 17 gameplay/persistence checks), reported passed by the author in Chrome on November 29. Screenshot: `validation/screenshots/phase_L03_75_checks.png` (present in the November 29 project snapshot). Those tests establish targeted properties, not an all-purpose proof of numerical fidelity.
 
 ## Additional measured collision stress cases
 
@@ -92,9 +92,11 @@ The same headless script executes deliberately dense collision runs of **4, 8, 1
 
 Among **these four tested configurations only**, the 16-body case produced the largest absolute momentum discrepancy, 4.09430×10⁻¹⁵ kg·m/s. For that run, initial kinetic energy was 83.6671 J and final kinetic energy 33.1563 J (dissipative e=0.65). A larger or different configuration may perform worse. The solver uses sequential pairwise impulse resolution and penetration correction; no general guarantee about stacked rigid bodies, stable contact, or independent jar free-flight follows from these data.
 
-## Final submission audit — still requires manual evidence
+## Final submission usability evidence and remaining boundaries
 
-- **Performance threshold:** FPS and body-count limit are not quantified in this controlled headless test; the final report must not invent a threshold. Report any genuine measured limit separately if a reproducible benchmark is conducted.
-- **Mobile and accessibility:** complete and document the actual phone and 15-second visitor checks, including any remaining overlap/keyboard issues.
-- **Scale bar:** verify the existing canvas rendering includes the required physical scale; if missing, add only this expressly required feature.
-- **Scope:** the collision survey, spring integrator comparison, and dense-contact stress tests use the preexisting general-purpose point-body engine and cannot be generalized without further evidence to the coupled lifting rig.
+- **Physical distance scale:** A camera-calibrated, labeled **1 m** bar was added to the canvas renderer and manually verified in the regular project page and expanded gameplay; the bar was repositioned away from the Fullscreen button.
+- **Keyboard:** The author confirmed Tab navigation with visible focus outlines, gameplay keyboard and numpad controls, and Space activation of the native Conservative Mode checkbox. Space is the standard checkbox activation key.
+- **Mobile:** The deployed site was tested on an actual iPhone using cellular service in portrait, landscape and return rotation. The original overlapping-controls problem and the compressed canvas were corrected; the final version was reported usable with minor presentational imperfections. Screenshots may be retained as acceptance evidence; no quantitative touch-latency measurement was made.
+- **Performance threshold:** FPS and a general body-count degradation limit are **not** quantified in these headless studies. The 4–16-body collision study measures impulse counts and numerical error rather than frame rate.
+- **Scope:** The collision survey, spring integrator comparison and dense-contact stress runs exercise the preexisting general-purpose point-body engine. Their results must not be generalized to the coupled lifting rig without independent evidence.
+- **Submission verification:** The final deployed URL must be checked in a fresh browser after the last push. Canvas submission confirmation is retained separately as the official submission record.
