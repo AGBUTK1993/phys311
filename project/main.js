@@ -2807,8 +2807,14 @@ window.addEventListener("DOMContentLoaded", () => {
         liftLevelControls
     );
 
+
+    // Start on the project webpage for grading and validation.
+    setExpandedView(false);
+
+
     // Start the game in the full-window expanded view.
-    setExpandedView(true);
+    //setExpandedView(true);
+    //uncomment the above line to start in expanded view for testing purposes.
 
     // Start drawing after the game containers and controls exist.
     requestAnimationFrame(frame);

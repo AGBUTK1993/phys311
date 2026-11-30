@@ -425,6 +425,44 @@ export class Renderer {
         ctx.restore();
     }
 
+    // Assignment 13: a physically calibrated reference, not a gameplay mechanic.
+    // camera.scale is canvas logical pixels per meter, including zoom changes.
+    drawDistanceScale() {
+        const ctx = this.ctx;
+        const pixelsPerMeter = this.camera.scale;
+        if (!Number.isFinite(pixelsPerMeter) || pixelsPerMeter <= 0) return;
+
+        const canvasWidth = this.canvas.logicalWidth;
+        const canvasHeight = this.canvas.logicalHeight;
+        if (!(canvasWidth > 0 && canvasHeight > 0)) return;
+
+        const length = pixelsPerMeter; // Exactly one simulated meter.
+        const right = canvasWidth - 24;
+        const left = right - length;
+        const top = 166; // Below the chamber banner, above interactive scene controls.
+        if (left < 12 || top + 30 > canvasHeight) return;
+
+        ctx.save();
+        ctx.fillStyle = "rgba(17, 39, 42, 0.85)";
+        ctx.fillRect(left - 12, top - 28, length + 24, 53);
+        ctx.strokeStyle = "#fff1c8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(left, top);
+        ctx.lineTo(right, top);
+        ctx.moveTo(left, top - 7);
+        ctx.lineTo(left, top + 7);
+        ctx.moveTo(right, top - 7);
+        ctx.lineTo(right, top + 7);
+        ctx.stroke();
+        ctx.fillStyle = "#fff1c8";
+        ctx.font = "bold 14px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("1 m", (left + right) / 2, top - 16);
+        ctx.restore();
+    }
+
     draw(world) {
         const ctx = this.ctx;
         const camera = this.camera;
@@ -643,5 +681,8 @@ export class Renderer {
                 );
             }
         });
+
+        // Render the measured reference on top of the scene.
+        this.drawDistanceScale();
     }
 }
