@@ -4,14 +4,15 @@
 (function(host){
   'use strict';
   const KEY='burial-shaft:tutorial-delivery-results:v1';
-  const IDS=Object.freeze(['first-delivery','return-passage','steady-hands','upper-gallery']);
+  const IDS=Object.freeze(['first-delivery','return-passage','steady-hands','upper-gallery','claw-labyrinth','sarcophagus-lift']);
   const validId=id=>IDS.includes(id);
   const validAttempt=a=>!!a&&validId(a.chamberId)&&
     Number.isFinite(a.time)&&a.time>=0&&
     Number.isFinite(a.peakTension)&&a.peakTension>=0&&
     Number.isFinite(a.maxSwingDegrees)&&a.maxSwingDegrees>=0&&a.maxSwingDegrees<=360;
   const cleanAttempt=a=>Object.freeze({chamberId:a.chamberId,time:a.time,
-    peakTension:a.peakTension,maxSwingDegrees:a.maxSwingDegrees});
+    peakTension:a.peakTension,maxSwingDegrees:a.maxSwingDegrees,
+    ...(Number.isInteger(a.score)&&a.score>=0&&a.score<=100?{score:a.score}:{})});
   function cleanRecord(value){
     if(!value||value.version!==1||!value.chambers||typeof value.chambers!=='object'||Array.isArray(value.chambers))return null;
     const chambers=Object.create(null);

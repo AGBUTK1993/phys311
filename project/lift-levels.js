@@ -86,7 +86,7 @@ export const LIFT_LEVELS = [
     {
         id: "steady-hands",
         name: "3 — Steady hands",
-        hint: "Cross the chamber to the right. Weaker damping makes the swing take longer to settle.",
+        hint: "Guide the claw to the cargo eye with A/D and U/J. Press E to arm the claw, then line up with the pickup ring and let it settle. Lift and move right, set the cargo gently on the green mat, then press E to release.",
         startX: -2.5,
         theta: 0.1,
         dampingRate: 0.18,
@@ -106,7 +106,7 @@ export const LIFT_LEVELS = [
             },
         },
 
-        ropeBreakingStrength: 22,
+        ropeBreakingStrength: 36,
 
         pedestal: {
             id: "steady-hands-pedestal",
@@ -146,7 +146,7 @@ export const LIFT_LEVELS = [
     {
         id: "upper-gallery",
         name: "4 — Upper gallery",
-        hint: "Move right and raise the rail with W/↑ or the ▲ touch button. S/↓ or ▼ lowers it. Settle the whole artifact inside the raised zone.",
+        hint: "Raise the artifact through the upper opening, lower it for the next opening, then raise it to the delivery zone. The artifact must fit entirely through each opening.",
         startX: -2,
         theta: 0.1,
         dampingRate: 0.35,
@@ -183,5 +183,56 @@ export const LIFT_LEVELS = [
             yMin: 0.6,
             yMax: 1.8,
         },
+    },
+    {
+        id: "claw-labyrinth",
+        name: "5 — Claw Labyrinth",
+        hint: "Move the trolley with A/D and the rail with W/S. U/J adjusts payout. Arm the claw with E. Carry the artifact over the first pier, under the lintel and over the last pier.",
+        startX: -2, theta: 0, dampingRate: .35, verticalEnabled: true,
+        clawTutorial: "maze",
+        artifact: { id: "maze-artifact", name: "Labyrinth artifact", mass: 1.25,
+            geometry: { type: "disk", radius: .22 } },
+        ropeBreakingStrength: 40,
+        pedestal: { id: "maze-mat", x: 2, topY: -1.57, width: 1.3, height: .2 },
+        zone: { xMin: 1.35, xMax: 2.65, yMin: -1.59, yMax: -1.1 }
+    },
+    {
+        id: "sarcophagus-lift",
+        name: "6 — Sarcophagus Lift",
+        hint: "Align the hooks over the cradle. Attach the head rope with E. Attach the foot rope too, or lift carefully on the head rope alone.",
+        startX: -2, theta: 0, dampingRate: .35, verticalEnabled: true,
+        clawTutorial: "sarcophagus",
+        artifact: { id: "training-sarcophagus", name: "Training sarcophagus", mass: 4,
+            geometry: { type: "disk", radius: .79 } },
+        ropeBreakingStrength: 82,
+        pedestal: { id: "sarcophagus-mat", x: 2, topY: -1.56, width: 1.7, height: .25 },
+        zone: { xMin: 1.15, xMax: 2.85, yMin: -1.85, yMax: -.8 },
+        winchGears: [
+            { name: "Fine", speed: .16, acceleration: .2 },
+            { name: "Normal", speed: .35, acceleration: .65 },
+            { name: "Fast", speed: .7, acceleration: 1.8 }
+        ]
+    },
+    {
+        id: "limestone-passages", name: "7 — Limestone Passages",
+        hint: "Carry the artifact through the marked entrance and exit, then set it down on the mat.",
+        startX: -3, theta: 0, dampingRate: .35, verticalEnabled: true,
+        clawTutorial: "reference-maze",
+        artifact: { id: "limestone-passages-artifact", name: "Maze artifact", mass: 1.25,
+            geometry: { type: "disk", radius: .14 } },
+        ropeBreakingStrength: 52,
+        pedestal: { id: "limestone-passages-pad", x: 4, topY: -1.5, width: 1, height: .2 },
+        zone: { xMin: 3.5, xMax: 4.5, yMin: -1.6, yMax: -1.2 },
+    },
+    {
+        id: "pedestal-gallery", name: "8 — Pedestal Gallery",
+        hint: "Carry the artifact through the limestone maze and release it on the raised blue pedestal.",
+        startX: -3, theta: 0, dampingRate: .35, verticalEnabled: true,
+        clawTutorial: "reference-maze",
+        artifact: { id: "pedestal-gallery-artifact", name: "Maze artifact", mass: 1.25,
+            geometry: { type: "disk", radius: .14 } },
+        ropeBreakingStrength: 52,
+        pedestal: { id: "pedestal-gallery-pad", x: 4, topY: -1.5, width: 1, height: .2 },
+        zone: { xMin: 3.5, xMax: 4.5, yMin: -1.6, yMax: -1.2 },
     },
 ];

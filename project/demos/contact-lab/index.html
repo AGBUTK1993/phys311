@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact Mechanics Lab</title>
+<link rel="stylesheet" href="../live-equations.css">
+<style>
+:root{color-scheme:dark}
+body{margin:1.5rem auto;padding:0 1rem;max-width:72rem;background:radial-gradient(ellipse at 75% 0,#59412f,#2a211c 85%);color:#f9e2be;font:1rem/1.45 system-ui}
+a{color:#f6c774}
+h1,h2{font-family:Georgia,serif}
+h1{font-size:clamp(1.8rem,4vw,3rem);margin:.35em 0}
+h2{font-size:1.2rem;margin:0}
+.controls,.readouts{padding:1rem;background:#342820;border:1px solid #987047;border-radius:.55rem}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;margin:1rem 0}
+.controls label{display:flex;align-items:center;gap:.45rem}
+.controls [hidden]{display:none}
+.buttons{display:flex;gap:.4rem}
+button,select{font:inherit;padding:.35rem .55rem;border:1px solid #aa8052;border-radius:.35rem;background:#211d19;color:#fff1d5}
+button:first-child{background:#175361}
+input{accent-color:#f4ba5b;max-width:6rem}
+output{min-width:2.5em;color:#ffd17d;font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(16rem,1fr);gap:1rem;align-items:start}
+canvas{display:block;width:100%;height:auto;background:#142c35;border:1px solid #987047;border-radius:.55rem;box-sizing:border-box}
+#equations{color:#ffd17d;margin-top:.75rem}
+#measured{font-variant-numeric:tabular-nums}
+#guide,.scope{color:#e5c398}
+#startup{color:#ffd17d}
+@media(max-width:720px){.layout{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="../ceiling.css"><script type="module" src="../ceiling.js"></script>
+<main>
+<a href="../index.html">← Physics Laboratory</a>
+<h1 id="title">Contact Mechanics Lab</h1>
+<div class="controls">
+<label>Experiment <select id="scenario"><option value="slope">Wall and slope</option><option value="impact">Three-body impacts</option><option value="stack">Resting stack</option></select></label>
+<label>Restitution <input id="e" type="range" min="0" max="1" step=".01" value=".65"> <output id="coefficient"></output></label>
+<label id="angle-label">Slope <input id="angle" type="range" min="0" max="22" value="18"> <output id="degrees"></output></label>
+<label id="speed-label">Launch speed <input id="speed" type="range" min="1" max="6" step=".25" value="3"> <output id="speed-value"></output></label>
+<label id="mass-label">First disk mass <input id="mass" type="range" min="1" max="5" step=".25" value="2"> <output id="mass-value"></output></label>
+<div class="buttons"><button id="run" type="button" disabled>Run</button><button id="step" type="button" disabled>Step 0.1 s</button><button id="reset" type="button" disabled>Reset</button></div>
+</div>
+<p id="startup" role="status">Loading simulation…</p>
+<div class="layout">
+<canvas id="scene" width="880" height="440" aria-label="Animated trajectories and contact boundaries"></canvas>
+<aside class="readouts"><h2>Interactive equations</h2>
+<p id="guide"></p>
+<div id="equations"></div>
+<p id="measured"></p></aside></div>
+<p class="scope">The model uses frictionless disks and fixed planes. Persistent contacts use repeated overlap correction and inelastic impulses. Rotating shapes, finite obstacle edges, and exact simultaneous impacts are outside this demo.</p>
+</main>
+<script type="module">
+import('./lab.js').catch(error => {
+    document.getElementById('startup').textContent =
+        'The simulation could not start. Check that index.html, lab.js, and physics.js are in the same folder.';
+    console.error(error);
+});
+</script>
+</html>

@@ -1,3 +1,6 @@
+import { scoreDelivery, formatChamberTime, parTimes } from "./engine/chamber-score.js";
+import { installClawChamber, drawClawChamber } from "./engine/claw-chamber.js";
+import { blockedGate, drawTutorialMaze } from "./engine/tutorial-maze.js";
 import { createRopeControls } from "./rope-controls.js";
 let syncRopeControls = () => { };
 import "./checks.js";
@@ -100,10 +103,17 @@ const interactionSelect =
 canvas.logicalWidth = 1000;
 canvas.logicalHeight = 850;
 
+let canvasSizeDirty = true;
+let lastDevicePixelRatio = 0;
+
 function resizeCanvasBuffer() {
+    const devicePixelRatio = window.devicePixelRatio || 1;
+    if (!canvasSizeDirty && devicePixelRatio === lastDevicePixelRatio) return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
 
+    canvasSizeDirty = false;
+    lastDevicePixelRatio = devicePixelRatio;
     const nextWidth = 850 * rect.width / rect.height;
 
     if (Math.abs(canvas.logicalWidth - nextWidth) > 0.01) {
@@ -114,7 +124,8 @@ function resizeCanvasBuffer() {
     canvas.logicalHeight = 850;
     canvas.logicalWidth = nextWidth;
 
-    const dpr = window.devicePixelRatio || 1;
+    // Limit framebuffer pixels without changing logical or physics coordinates.
+    const dpr = Math.min(devicePixelRatio, Math.sqrt(1600000 / (rect.width * rect.height)));
     const pixelWidth = Math.max(1, Math.round(rect.width * dpr));
     const pixelHeight = Math.max(1, Math.round(rect.height * dpr));
 
@@ -140,7 +151,7 @@ coordinateOverlay.className = "coordinate-overlay";
 coordinateOverlay.hidden = true;
 
 showCoordinates.addEventListener("change", () => {
-    coordinateOverlay.hidden = !showCoordinates.checked;
+    coordinateOverlay.hidden = !showCoordinates.checked || !pointer.position;
 });
 const energySummary = document.getElementById("energySummary");
 const pointerReadout = document.createElement("p");
@@ -161,6 +172,7 @@ const resetViewButton = document.getElementById("resetViewButton");
 const arrowScaleInput = document.getElementById("arrowScaleInput");
 const arrowScaleValue = document.getElementById("arrowScaleValue");
 
+const unrestrictedZoomMax = zoomInput.max || "3";
 let viewZoom = 1;
 let arrowMagnification = 1;
 
@@ -168,7 +180,7 @@ zoomInput.addEventListener("input", () => {
     const parsed = parseFloat(zoomInput.value);
 
     viewZoom = Number.isFinite(parsed)
-        ? Math.max(0.5, Math.min(3, parsed))
+        ? Math.max(0.5, Math.min(Number(zoomInput.max), parsed))
         : 1;
 
     zoomInput.value = String(viewZoom);
@@ -196,71 +208,34 @@ arrowScaleInput.addEventListener("input", () => {
     arrowScaleValue.textContent = arrowMagnification.toFixed(2);
 });
 
-let cameraWorld = null;
-
-function applyViewZoom(elapsed = 0) {
+function applyViewZoom() {
     const width = canvas.logicalWidth;
     const height = canvas.logicalHeight;
 
     if (sceneSelect.value === "suspension" && world?.anchor) {
         const area = canvas.closest(".game-area");
-        const expanded =
-            area?.classList.contains("is-expanded") ||
-            document.fullscreenElement === area;
-
-        const touchLayout =
-            area?.classList.contains("touch-layout");
-
-        const screenScale =
-            height / canvas.getBoundingClientRect().height;
-
+        const canvasRect = canvas.getBoundingClientRect();
+        const screenScale = height / canvasRect.height;
+        const slider = area?.querySelector("#gameSliderPanel");
+        const sliderRect = slider && !slider.hidden ? slider.getBoundingClientRect() : null;
         const bannerHeight = area
             ?.querySelector(".game-banner-size")
             ?.getBoundingClientRect().height || 0;
+        canvas.chamberTopY = bannerHeight * screenScale;
+        const floorY = sliderRect?.height
+            ? (sliderRect.top - canvasRect.top - 6) * screenScale
+            : height - 24;
+        canvas.groundBandY = Math.max(canvas.chamberTopY + 24, Math.min(height - 23, floorY));
 
-        const topPadding = (bannerHeight + 12) * screenScale;
-
-        const mobileView = window.matchMedia(
-            "(pointer: coarse)"
-        ).matches;
-
-        const portrait = window.matchMedia(
-            "(orientation: portrait)"
-        ).matches;
-
-        const bottomSpace = mobileView && world.verticalEnabled
-            ? (portrait ? 184 : 144)
-            : (mobileView && !portrait ? 88 : 144);
-
-        const bottomPadding = expanded
-            ? Math.min(height * 0.38, bottomSpace * screenScale)
-            : (touchLayout ? 30 : 210);
-
-        const usableHeight = Math.max(
-            80, height - topPadding - bottomPadding
-        );
-
-        // Show less vertical world space on phones, making objects larger.
-        // Desktop keeps its existing eight-metre default.
-        const visibleWorldHeight = mobileView ? 6 : 8;
-        camera.scale = usableHeight / visibleWorldHeight * viewZoom;
-
-        camera.follow(
-            {
-                x: world.load.pos.x,
-                // Favor the artifact while keeping room for the support.
-                y: 0.6 * world.load.pos.y +
-                    0.4 * world.anchor.pos.y,
-            },
-            world.cameraBounds,
-            width,
-            usableHeight,
-            elapsed,
-            cameraWorld !== world
-        );
-
-        camera.originY += topPadding;
-        cameraWorld = world;
+        // The cornice and trim mark fixed elevations in the simulation.
+        const fitScale = (canvas.groundBandY - canvas.chamberTopY) /
+            (world.chamberCeilingY - world.chamberFloorY);
+        camera.scale = fitScale * Math.min(1, viewZoom);
+        camera.originY = canvas.groundBandY + world.chamberFloorY * camera.scale;
+        const visibleHalfWidth = width / (2 * camera.scale);
+        const framingWidth = world.claw?.maze ? world.supportXMax + .4 : 3.4;
+        const cameraX = visibleHalfWidth >= framingWidth ? 0 : world.load.pos.x;
+        camera.originX = width / 2 - cameraX * camera.scale;
         return;
     }
 
@@ -291,7 +266,6 @@ function applyViewZoom(elapsed = 0) {
         const arenaHeight = bounds.yMax - bounds.yMin;
 
         camera.followCenter = null;
-        cameraWorld = world;
 
         camera.scale = Math.min(
             usableWidth / arenaWidth,
@@ -308,7 +282,6 @@ function applyViewZoom(elapsed = 0) {
     }
 
     // Fit the other simulations to their original reference view.
-    cameraWorld = null;
     camera.followCenter = null;
 
     const fit = Math.min(width / 1000, height / 850);
@@ -497,14 +470,14 @@ function reportAttemptOutcome(outcome) {
     });
     console.groupEnd();
 
-    // The tutorial model reports measured swing, tension and elapsed time.
-    // It does NOT award a preservation percentage or invent a damage grade.
     if (outcome === "Delivered" && world?.liftLevel) {
+        attemptMetrics.score = scoreDelivery(world.liftLevel.id, attemptMetrics, world.breakStrength);
         const result = window.BurialTutorialResults?.saveDelivered({
             chamberId: world.liftLevel.id,
             time: attemptMetrics.simulatedTime,
             peakTension: attemptMetrics.peakTension,
-            maxSwingDegrees: attemptMetrics.maxSwingDegrees
+            maxSwingDegrees: attemptMetrics.maxSwingDegrees,
+            score: attemptMetrics.score?.percent
         });
         if (result?.saved) {
             window.dispatchEvent(new Event("burial:tutorial-results-changed"));
@@ -732,6 +705,9 @@ function restartSimulation() {
             conservativeModeInput.checked ? 0 : selectedLiftLevel
         );
         world.conservativeMode = conservativeModeInput.checked;
+        if ((world.liftLevel.id === "steady-hands" || world.liftLevel.clawTutorial) && !world.conservativeMode) {
+            installClawChamber(world);
+        }
 
         if (world.conservativeMode) {
             world.dampingRate = 0;
@@ -765,6 +741,19 @@ function restartSimulation() {
 
     applyPhysicsParameters();
 
+    zoomInput.max = world.liftLevel ? "1" : unrestrictedZoomMax;
+    if (viewZoom > Number(zoomInput.max)) {
+        zoomInput.value = zoomInput.max;
+        zoomInput.dispatchEvent(new Event("input"));
+    }
+    if (world.liftLevel) {
+        world.chamberFloorY = world.clawFloorY ?? -3.8;
+        // At maximum lift the top of the carriage clears the underside of the cornice.
+        world.chamberCeilingY = world.supportHeightMax + .45;
+        if (world.claw) world.claw.ceilingY = world.chamberCeilingY + world.claw.originY;
+        world.introCraneTargets = [world.supportTarget, world.lengthTarget, world.supportHeightTarget];
+        world.craneControlled = false;
+    }
     initialEnergy = world.totalEnergy();
     bodyCountSelect.disabled = scene !== "box";
 
@@ -929,8 +918,60 @@ function advanceOneStep() {
     if (completedSteps >= maxSteps) return;
 
     try {
+        const maze = world.liftLevel?.id === "upper-gallery" && !world.conservativeMode;
+        const before = maze ? { x: world.load.pos.x, y: world.load.pos.y } : null;
+        if (world.introCraneTargets && !world.craneControlled) {
+            world.craneControlled = [world.supportTarget, world.lengthTarget, world.supportHeightTarget]
+                .some((target, index) => target !== world.introCraneTargets[index]);
+        }
         world.step(DT);
+        if (world.clawMessage) {
+            status.textContent = world.clawMessage;
+            world.clawMessage = "";
+        }
+        if (world.liftLevel && !world.conservativeMode && !world.claw) {
+            const minimum = world.chamberFloorY + world.load.radius;
+            const maximum = world.chamberCeilingY - world.load.radius;
+            if (world.load.pos.y < minimum || world.load.pos.y > maximum) {
+                const hitFloor = world.load.pos.y < minimum;
+                world.load.pos.y = hitFloor ? minimum : maximum;
+                world.load.vel.y = 0;
+                if (world.ropeState !== "broken") {
+                    paused = true;
+                    finished = true;
+                    accumulator = 0;
+                    pauseButton.disabled = true;
+                    const surface = hitFloor ? "floor" : "ceiling";
+                    status.textContent = `The artifact touched the ${surface}. Restart to try again.`;
+                    reportAttemptOutcome(`Chamber ${surface} contact`);
+                    return false;
+                }
+            }
+        }
         assertUsableState(world);
+
+        if (world.clawObstacleHit) {
+            paused = true;
+            finished = true;
+            accumulator = 0;
+            pauseButton.disabled = true;
+            status.textContent = "The claw or cargo touched stone. Restart and steer through the opening.";
+            reportAttemptOutcome("Maze wall contact");
+            return false;
+        }
+
+        if (before && world.ropeState !== "broken") {
+            const gate = blockedGate(before, world.load.pos, world.load.radius);
+            if (gate) {
+                paused = true;
+                finished = true;
+                accumulator = 0;
+                pauseButton.disabled = true;
+                status.textContent = `The artifact missed the ${gate.label.toLowerCase()}. Restart and guide it through the opening.`;
+                reportAttemptOutcome("Maze wall contact");
+                return false;
+            }
+        }
 
         // Sample after the physics step has advanced.
         recordAttemptMetrics();
@@ -968,7 +1009,11 @@ function advanceOneStep() {
             !world.conservativeMode &&
             world.ropeState !== "broken"
         ) {
-            world.delivery.update(world.load, DT);
+            if (!world.claw || world.clawDeliveryReady) {
+                world.delivery.update(world.load, DT);
+            } else {
+                world.delivery.heldTime = 0;
+            }
 
             if (world.delivery.won) {
                 reportAttemptOutcome("Delivered");
@@ -1028,6 +1073,16 @@ function advanceOneStep() {
 }
 
 function frame(timestamp) {
+    requestAnimationFrame(frame);
+    const menuOverlayVisible = Boolean(document.querySelector("#ui-overlay-root:not(.ui-hidden)"));
+    if (document.hidden || menuOverlayVisible) {
+        previousTimestamp = null;
+        accumulator = 0;
+        return;
+    }
+
+    // The fixed integrator still runs at DT; only the presentation is paced.
+    if (previousTimestamp !== null && timestamp - previousTimestamp < 15.5) return;
     if (previousTimestamp === null) {
         previousTimestamp = timestamp;
     }
@@ -1047,17 +1102,7 @@ function frame(timestamp) {
     const timeBeforeFrame = world.time;
     const physicsStart = performance.now();
 
-    // Do not advance physics while the splash or main menu is visible.
-    const menuOverlay = document.getElementById("ui-overlay-root");
-    const menuOverlayVisible =
-        menuOverlay !== null &&
-        !menuOverlay.classList.contains("ui-hidden");
-
-    if (menuOverlayVisible) {
-        accumulator = 0;
-    }
-
-    if (!paused && !finished && !menuOverlayVisible) {
+    if (!paused && !finished && !world.readingControls) {
         accumulator += Math.min(elapsed, 0.1) * simulationSpeed;
 
         while (
@@ -1080,13 +1125,20 @@ function frame(timestamp) {
     const renderStart = performance.now();
 
     resizeCanvasBuffer();
-    applyViewZoom(elapsed);
+    applyViewZoom();
     renderer.draw(world);
+    renderer.ctx.save();
+    if (world.liftLevel) renderer.clipChamber();
+    if (world.claw) drawClawChamber(renderer.ctx, camera, world);
+    if (world.liftLevel?.id === "upper-gallery" && !world.conservativeMode) {
+        drawTutorialMaze(renderer.ctx, camera);
+    }
     physicsVisuals.draw(renderer.ctx, camera, world, {
         velocity: showVelocity.checked,
         force: showForce.checked,
         arrowScale: arrowMagnification,
     });
+    renderer.ctx.restore();
 
     if (showEnergy.checked) {
         physicsVisuals.drawSeparateEnergyGraph(
@@ -1102,8 +1154,9 @@ function frame(timestamp) {
         );
     }
 
+    const position = pointer.position;
+    coordinateOverlay.hidden = !showCoordinates.checked || !position;
     if (showEnergy.checked || showCoordinates.checked) {
-        const position = pointer.position;
 
         const pointerText = position
             ? `Pointer: x = ${position.x.toFixed(3)} m, ` +
@@ -1148,8 +1201,6 @@ function frame(timestamp) {
         );
     }
 
-    // Keep drawing so controls still work after pausing or finishing.
-    requestAnimationFrame(frame);
 }
 
 wirePlaybackExtras({
@@ -1251,16 +1302,42 @@ chamberBadge.id = "gameChamberBadge";
 chamberBadge.setAttribute("aria-live", "polite");
 
 const completionPanel = document.createElement("section");
-completionPanel.className = "chamber-complete-panel";
+completionPanel.className = "chamber-complete-panel sandstone-stela";
 completionPanel.hidden = true;
 completionPanel.setAttribute("role", "region");
 completionPanel.setAttribute(
     "aria-labelledby", "chamberCompleteHeading"
 );
 completionPanel.innerHTML =
-    '<h2 id="chamberCompleteHeading">Chamber Complete</h2>';
+    '<h2 id="chamberCompleteHeading">Chamber Complete!</h2>';
 
 const completionMessage = document.createElement("p");
+const chamberTimer = document.createElement("p");
+chamberTimer.className = "chamber-badge chamber-timer";
+chamberTimer.hidden = true;
+chamberTimer.setAttribute("aria-label", "Elapsed chamber time");
+chamberTimer.innerHTML = '<svg viewBox="0 0 24 26" aria-hidden="true"><path d="M4 2h16M4 24h16M6 3v3c0 4 6 5 6 7s-6 3-6 7v3M18 3v3c0 4-6 5-6 7s6 3 6 7v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8 22l4-4 4 4Z" fill="currentColor"/></svg>';
+const chamberTimeValue = document.createElement("span");
+chamberTimer.append(chamberTimeValue);
+const completionScore = document.createElement("div");
+completionScore.className = "completion-score";
+const chamberLabels = document.createElement("div");
+chamberLabels.className = "chamber-labels";
+const scoringTargets = document.createElement("div");
+scoringTargets.className = "chamber-scoring-targets";
+scoringTargets.hidden = true;
+const scoringTargetTime = document.createElement("span");
+scoringTargets.append(scoringTargetTime);
+for (const text of ["Rope handling · 50 pts", "Swing control · 30 pts", "Time bonus · 20 pts"]) {
+    const line = document.createElement("span");
+    line.textContent = text;
+    scoringTargets.append(line);
+}
+const chamberScoreHud = document.createElement("div");
+chamberScoreHud.className = "chamber-score-hud";
+chamberScoreHud.hidden = true;
+chamberScoreHud.append(chamberTimer, scoringTargets);
+chamberLabels.append(chamberBadge, chamberScoreHud);
 
 const completionActions = document.createElement("div");
 completionActions.className = "chamber-complete-actions";
@@ -1269,14 +1346,25 @@ const selectChamberButton = document.createElement("button");
 selectChamberButton.type = "button";
 selectChamberButton.textContent = "Select Chamber";
 
-completionActions.append(
-    selectChamberButton,
-    nextChamberButton
-);
-completionPanel.append(completionMessage, completionActions);
+const retryChamberButton = document.createElement("button");
+retryChamberButton.type = "button";
+retryChamberButton.textContent = "Retry";
+retryChamberButton.addEventListener("click", () => {
+    restartSimulation();
+    syncChamberPresentation();
+    canvas.focus({ preventScroll: true });
+});
+
+completionActions.append(selectChamberButton, retryChamberButton, nextChamberButton);
+const completionInscription = document.createElement("div");
+completionInscription.className = "stela-inscription";
+completionInscription.append(completionMessage, completionScore);
+const awardPortrait = document.createElement("img");
+awardPortrait.className = "stela-award";
+awardPortrait.alt = "";
+completionPanel.append(awardPortrait, completionInscription, completionActions);
 
 function showChamberSelection() {
-    if (sceneSelect.value !== "suspension") return;
 
     // Stop gameplay while the level-selection screen is open.
     paused = true;
@@ -1312,7 +1400,18 @@ function syncChamberPresentation() {
         !!world?.liftLevel;
 
     chamberBadge.hidden = !isLift;
-    menuChamberSelect.hidden = !isLift;
+    chamberTimer.hidden = !isLift || world.conservativeMode;
+    chamberScoreHud.hidden = chamberTimer.hidden;
+    const targetTime = isLift ? parTimes[world.liftLevel.id] : null;
+    scoringTargets.hidden = chamberTimer.hidden || !targetTime;
+    if (!scoringTargets.hidden) {
+        const targetLabel = "Target " + formatChamberTime(targetTime).split(".")[0];
+        if (scoringTargetTime.textContent !== targetLabel) scoringTargetTime.textContent = targetLabel;
+    }
+    if (!chamberTimer.hidden) {
+        const time = formatChamberTime(world.time);
+        if (chamberTimeValue.textContent !== time) chamberTimeValue.textContent = time;
+    }
 
     completionPanel.hidden =
         !isLift ||
@@ -1332,8 +1431,8 @@ function syncChamberPresentation() {
 
     if (!completionPanel.hidden) {
         const message = selectedLiftLevel < LIFT_LEVELS.length - 1
-            ? "Artifact secured. Continue or choose another chamber."
-            : "Final chamber complete. Choose a chamber to replay.";
+            ? "Artifact secured."
+            : "Final chamber complete.";
 
         if (completionMessage.textContent !== message) {
             completionMessage.textContent = message;
@@ -1341,11 +1440,33 @@ function syncChamberPresentation() {
 
         if (lastCompletedWorld !== world) {
             lastCompletedWorld = world;
+            const grade = attemptMetrics?.score;
+            const award = grade?.percent >= 95 ? ["imhotep.svg", "Seated Imhotep"]
+                : grade?.percent >= 80 ? ["maat.svg", "Winged Ma’at"]
+                : grade?.percent >= 60 ? ["ptah.svg", "Ptah holding a composite scepter"]
+                : ["merer.svg", "Merer-inspired hauling crew"];
+            awardPortrait.hidden = !grade;
+            if (grade) {
+                awardPortrait.src = new URL("./assets/stela-" + award[0], import.meta.url);
+                awardPortrait.alt = award[1];
+            }
+            const lines = grade ? [
+                `${grade.percent}% · ${grade.title}`,
+                `Elapsed time: ${formatChamberTime(attemptMetrics.simulatedTime)}`,
+                `Rope handling: ${grade.tension.toFixed(1)} / 50`,
+                `Swing control: ${grade.swing.toFixed(1)} / 30`,
+                `Time bonus: ${grade.time.toFixed(1)} / 20`
+            ] : [];
+            completionScore.replaceChildren(...lines.map(text => {
+                const row = document.createElement("p");
+                row.textContent = text;
+                return row;
+            }));
 
             requestAnimationFrame(() => {
                 if (!completionPanel.hidden) {
                     (nextChamberButton.disabled
-                        ? selectChamberButton
+                        ? retryChamberButton
                         : nextChamberButton).focus();
                 }
             });
@@ -1512,6 +1633,8 @@ setInterval(() => {
 
     if (world !== lastSuspensionWorld) {
         lastSuspensionWorld = world;
+        supportTargetInput.min = String(world.supportXMin ?? -3);
+        supportTargetInput.max = String(world.supportXMax ?? 3);
         supportTargetInput.value = String(world.supportTarget);
         supportTargetValue.textContent =
             world.supportTarget.toFixed(1) + " m";
@@ -1533,12 +1656,7 @@ setInterval(() => {
         suspensionReadout.textContent +=
             "Conservative mode: support fixed, damping off, delivery disabled.";
     } else {
-        suspensionReadout.textContent +=
-            `Delivery hold: ${goal.heldTime.toFixed(2)} / 1.00 s`;
-
-        if (goal.won) {
-            suspensionReadout.textContent += " — Delivery successful!";
-        }
+        suspensionReadout.textContent += goal.guidance;
     }
 
     if (world.stoppedForSlack) {
@@ -1557,7 +1675,6 @@ const menuButton = document.getElementById("menuButton");
 const gameMenu = document.getElementById("gameMenu");
 const menuResume = document.getElementById("menuResume");
 const menuRestart = document.getElementById("menuRestart");
-const menuClose = document.getElementById("menuClose");
 const gameMenuStatus = document.getElementById("gameMenuStatus");
 // Resume an existing chamber when Play is selected.
 window.addEventListener("burial:resume-game", () => {
@@ -1634,10 +1751,6 @@ menuResume.addEventListener("click", () => {
     if (!finished) closeGameMenu(true);
 });
 
-menuClose.addEventListener("click", () => {
-    closeGameMenu(true);
-});
-
 menuRestart.addEventListener("click", () => {
     gameMenu.close();
     restartSimulation();
@@ -1684,6 +1797,7 @@ for (const eventName of ["input", "change", "click"]) {
 window.addEventListener("DOMContentLoaded", () => {
     const settingsContent =
         document.getElementById("menuSettingsContent");
+    const physicsToolsContent = document.getElementById("menuPhysicsToolsContent");
 
     const toolbar = document.createElement("div");
     toolbar.className = "game-toolbar";
@@ -1697,6 +1811,36 @@ window.addEventListener("DOMContentLoaded", () => {
 
     canvas.before(gameArea);
     gameArea.append(toolbar, canvas);
+    const clawButton = document.createElement("button");
+    clawButton.type = "button";
+    clawButton.className = "claw-latch-button";
+    clawButton.hidden = true;
+    clawButton.textContent = "Close claw (E)";
+    toolbar.append(clawButton);
+
+    function operateClaw() {
+        if (!world?.claw || paused || finished || gameMenu.open ||
+            Boolean(document.querySelector("#ui-overlay-root:not(.ui-hidden)"))) return;
+        world.craneControlled = true;
+        status.textContent = world.operateClaw();
+        updateClawButton();
+        focusGame();
+    }
+
+    function updateClawButton() {
+        const claw = world?.claw;
+        const label = claw?.sarcophagus
+            ? claw.offset
+                ? (claw.latchCount === 2 ? "Release foot rope (E)" : claw.soloLifted ? "Release head rope (E)" : "Attach foot rope (E)")
+                : (claw.latchCount === 0 ? "Attach head rope (E)" : "Attach foot rope (E)")
+            : claw?.offset ? "Release cargo (E)"
+            : claw?.armed ? "Disarm claw (E)" : "Arm claw (E)";
+        clawButton.hidden = !world?.claw || paused || finished || gameMenu.open ||
+            Boolean(document.querySelector("#ui-overlay-root:not(.ui-hidden)"));
+        if (clawButton.textContent !== label) clawButton.textContent = label;
+    }
+
+    clawButton.addEventListener("click", operateClaw);
 
     // Return from the original project page to gameplay.
     const returnGameButton = document.createElement("button");
@@ -1723,10 +1867,10 @@ window.addEventListener("DOMContentLoaded", () => {
     const pageGraph = document.createElement("details");
     pageGraph.id = "pageEnergyGraph";
     pageGraph.innerHTML = `
-    <summary>Mechanical energy graph</summary>
+    <summary>Kinetic and potential energy graph</summary>
     <canvas id="pageEnergyCanvas" width="1000" height="180"
         role="img"
-        aria-label="Mechanical energy versus simulated time"
+        aria-label="Kinetic and potential energy versus simulated time"
         aria-describedby="pageEnergySummary"></canvas>
     <p id="pageEnergySummary">Waiting for energy samples.</p>
 `;
@@ -1735,7 +1879,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
     // Fullscreen includes HTML controls and the settings dialog.
     gameArea.append(gameMenu, coordinateOverlay);
-    gameArea.append(chamberBadge, completionPanel);
+    gameArea.append(chamberLabels, completionPanel);
 
     gameMenu.addEventListener("close", () => {
         liftLevelControls.hidden = true;
@@ -1829,6 +1973,7 @@ window.addEventListener("DOMContentLoaded", () => {
     let previousBodyOverflow = "";
 
     function setExpandedView(expanded) {
+        if (expandedView === expanded) return;
         expandedView = expanded;
 
         if (expanded) {
@@ -1837,42 +1982,6 @@ window.addEventListener("DOMContentLoaded", () => {
         } else {
             document.body.style.overflow = previousBodyOverflow;
         }
-
-        const projectPageButton =
-            document.getElementById("menuProjectPage");
-
-        // Leave immersive gameplay and display the original webpage.
-        projectPageButton.addEventListener("click", async () => {
-            closeGameMenu(false);
-
-            if (document.fullscreenElement === gameArea) {
-                try {
-                    await document.exitFullscreen();
-                } catch (error) {
-                    console.warn("Could not leave fullscreen:", error);
-                    return;
-                }
-            }
-
-            setExpandedView(false);
-            returnGameButton.hidden = false;
-        });
-
-        // Return to immersive gameplay.
-        returnGameButton.addEventListener("click", () => {
-            returnGameButton.hidden = true;
-            setExpandedView(true);
-
-            if (!finished) {
-                paused = false;
-                accumulator = 0;
-                previousTimestamp = null;
-                pauseButton.textContent = "Pause";
-                status.textContent = "Simulation running.";
-            }
-
-            focusGame();
-        });
 
         gameArea.classList.toggle("is-expanded", expanded);
         fullscreenButton.textContent =
@@ -1900,6 +2009,42 @@ window.addEventListener("DOMContentLoaded", () => {
         pointer.cancelDrag();
         launcher.cancel();
     }
+
+    const projectPageButton =
+        document.getElementById("menuProjectPage");
+
+    // Leave immersive gameplay and display the original webpage.
+    projectPageButton.addEventListener("click", async () => {
+        closeGameMenu(false);
+
+        if (document.fullscreenElement === gameArea) {
+            try {
+                await document.exitFullscreen();
+            } catch (error) {
+                console.warn("Could not leave fullscreen:", error);
+                return;
+            }
+        }
+
+        setExpandedView(false);
+        returnGameButton.hidden = false;
+    });
+
+    // Return to immersive gameplay.
+    returnGameButton.addEventListener("click", () => {
+        returnGameButton.hidden = true;
+        setExpandedView(true);
+
+        if (!finished) {
+            paused = false;
+            accumulator = 0;
+            previousTimestamp = null;
+            pauseButton.textContent = "Pause";
+            status.textContent = "Simulation running.";
+        }
+
+        focusGame();
+    });
 
     fullscreenButton.textContent =
         supportsFullscreen ? "Fullscreen" : "Expand";
@@ -1995,7 +2140,7 @@ window.addEventListener("DOMContentLoaded", () => {
             !finished,
 
         bottom: bottomControls,
-        settings: settingsContent,
+        settings: physicsToolsContent,
     });
 
     // Keep portrait touch buttons above the actual slider-panel height.
@@ -2171,7 +2316,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
     const controlsPanel = document.createElement("section");
     controlsPanel.id = "controlsPanel";
-    controlsPanel.className = "game-info-panel";
+    controlsPanel.className = "game-info-panel controls-scroll";
     controlsPanel.hidden = true;
     controlsPanel.setAttribute("aria-labelledby", "controlsHeading");
 
@@ -2231,10 +2376,28 @@ window.addEventListener("DOMContentLoaded", () => {
            Settings retain normal keyboard input.</p>
     `;
 
-    controlsPanel.innerHTML =
-        '<h2 id="controlsHeading">Controls</h2>' + controlsText;
+    const controlsSheet = document.createElement("div");
+    controlsSheet.className = "controls-sheet";
+    controlsSheet.tabIndex = 0;
+    controlsSheet.innerHTML = '<div class="controls-sheet-content"><h2 id="controlsHeading">Controls</h2>' +
+        controlsText + '</div>';
+    const scrollArrow = (direction, label, glyph) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "scroll-roller";
+        button.textContent = glyph;
+        button.setAttribute("aria-label", label);
+        button.addEventListener("click", () => {
+            controlsSheet.scrollBy({ top: direction * controlsSheet.clientHeight * .7 });
+        });
+        return button;
+    };
+    controlsPanel.append(scrollArrow(-1, "Scroll controls up", "▲"), controlsSheet,
+        scrollArrow(1, "Scroll controls down", "▼"));
 
-    energyPanel.classList.add("game-info-panel");
+    energyPanel.classList.add("game-info-panel", "game-energy-panel");
+    const energyHeading = document.getElementById("energyHeading");
+    if (energyHeading) energyHeading.textContent = "Kinetic & potential energy";
     gameArea.append(controlsPanel, energyPanel);
 
     function setGraphVisible(visible) {
@@ -2244,25 +2407,65 @@ window.addEventListener("DOMContentLoaded", () => {
         );
     }
 
-    function toggleControls() {
-        controlsPanel.hidden = !controlsPanel.hidden;
+    function closeControls() {
+        controlsPanel.hidden = true;
+        controlsPanel.removeAttribute("data-intro");
+        clearSupportKeys();
+        if (world.readingControls) {
+            world.readingControls = false;
+            accumulator = 0;
+            previousTimestamp = null;
+        }
+    }
 
-        if (!controlsPanel.hidden) setGraphVisible(false);
-        focusGame();
+    function openControls() {
+        setGraphVisible(false);
+        controlsPanel.hidden = false;
+        controlsSheet.scrollTop = 0;
+        controlsCloseButton.textContent = world.readingControls ? "Start chamber" : "Close";
+        controlsSheet.focus({ preventScroll: true });
+    }
+
+    function toggleControls() {
+        if (controlsPanel.hidden) {
+            openControls();
+        } else {
+            closeControls();
+            focusGame();
+        }
     }
 
     function toggleGraph() {
-        controlsPanel.hidden = true;
+        closeControls();
         setGraphVisible(!showEnergy.checked);
         focusGame();
     }
 
+    function showFirstChamberControls() {
+        if (world.liftLevelIndex !== 0 || world.conservativeMode ||
+            world.controlsIntroShown || world.time > 0) return;
+        world.controlsIntroShown = true;
+        world.readingControls = true;
+        controlsPanel.setAttribute("data-intro", "");
+        openControls();
+        requestAnimationFrame(() => {
+            if (!controlsPanel.hidden) controlsSheet.focus({ preventScroll: true });
+        });
+    }
+
+    window.addEventListener("burial:start-chamber", () => {
+        closeControls();
+        showFirstChamberControls();
+    });
+    window.addEventListener("burial:resume-game", showFirstChamberControls);
+
     showEnergy.addEventListener("change", () => {
-        if (showEnergy.checked) controlsPanel.hidden = true;
+        if (showEnergy.checked) closeControls();
     });
 
+    let controlsCloseButton;
     for (const [panel, close] of [
-        [controlsPanel, () => { controlsPanel.hidden = true; }],
+        [controlsPanel, closeControls],
         [energyPanel, () => setGraphVisible(false)],
     ]) {
         const button = document.createElement("button");
@@ -2275,35 +2478,22 @@ window.addEventListener("DOMContentLoaded", () => {
             focusGame();
         });
 
-        panel.prepend(button);
+        if (panel === controlsPanel) {
+            controlsCloseButton = button;
+            controlsPanel.append(button);
+        } else {
+            panel.prepend(button);
+        }
     }
 
-    const menuControls = document.createElement("details");
-    menuControls.innerHTML =
-        "<summary>Controls and shortcuts</summary>" + controlsText;
-
-    const panelButtons = document.createElement("div");
-    panelButtons.className = "menu-actions";
-
-    for (const [label, action] of [
-        ["Show controls", toggleControls],
-        ["Show / hide graph", toggleGraph],
-    ]) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = label;
-
-        button.addEventListener("click", () => {
-            closeGameMenu(false);
-            action();
-        });
-
-        panelButtons.append(button);
-    }
-
-    document.getElementById("menuClose").before(
-        menuControls, panelButtons
-    );
+    const menuGraphButton = document.createElement("button");
+    menuGraphButton.type = "button";
+    menuGraphButton.textContent = "Show / hide energy graph";
+    menuGraphButton.addEventListener("click", () => {
+        closeGameMenu(false);
+        toggleGraph();
+    });
+    physicsToolsContent.append(menuGraphButton);
 
     // Handle menu shortcuts before the canvas and dialog handlers.
     window.addEventListener("keydown", event => {
@@ -2318,6 +2508,8 @@ window.addEventListener("DOMContentLoaded", () => {
             document.fullscreenElement === gameArea;
 
         if (!inGame) return;
+        if (world.readingControls && !["escape", "c"].includes(key) &&
+            !controlsPanel.contains(target)) return;
 
         // Escape works from settings too; letter shortcuts must not
         // interfere with typing or native form-control behavior.
@@ -2342,6 +2534,12 @@ window.addEventListener("DOMContentLoaded", () => {
             !debugFromButton &&
             !(key === "m" && gameMenu.open)
         ) return;
+        if (key === "e" && world?.claw) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (!event.repeat) operateClaw();
+            return;
+        }
         if (!["f", "m", "b", "c", "g", "escape"].includes(key)) return;
 
         event.preventDefault();
@@ -2366,7 +2564,7 @@ window.addEventListener("DOMContentLoaded", () => {
             !gameMenu.open &&
             (!controlsPanel.hidden || !energyPanel.hidden)
         ) {
-            controlsPanel.hidden = true;
+            closeControls();
             setGraphVisible(false);
             focusGame();
             return;
@@ -2455,6 +2653,7 @@ window.addEventListener("DOMContentLoaded", () => {
     canvas.addEventListener("pointerdown", focusGame);
 
     canvas.addEventListener("keydown", event => {
+        if (world.readingControls) return;
         if (event.ctrlKey || event.metaKey || event.altKey) return;
 
         const key = movementKey(event);
@@ -2555,7 +2754,6 @@ window.addEventListener("DOMContentLoaded", () => {
         "restartButton",
         "menuResume",
         "menuRestart",
-        "menuClose",
     ]) {
         document.getElementById(id).addEventListener("click", () => {
             clearSupportKeys();
@@ -2585,6 +2783,7 @@ window.addEventListener("DOMContentLoaded", () => {
             clearSupportKeys();
         }
         syncMovementButtons();
+        updateClawButton();
 
         const canMove =
             document.activeElement === canvas &&
@@ -2689,7 +2888,7 @@ window.addEventListener("DOMContentLoaded", () => {
         destination.append(unit);
     }
 
-    // Pause and Restart remain in the upper toolbar.
+    // Keep the claw action immediately before Pause and Restart.
     for (const id of [
         "pauseButton",
         "restartButton",
@@ -2719,23 +2918,37 @@ window.addEventListener("DOMContentLoaded", () => {
     gameArea.append(navigationCorner);
 
     // Respond to the game area's width, not only the browser window.
-    const layoutObserver = new ResizeObserver(() => {
-        gameArea.classList.toggle(
-            "compact-game",
-            gameArea.clientWidth < 1000
-        );
-    });
-
-    gameArea.classList.toggle(
-        "compact-game",
-        gameArea.clientWidth < 1000
-    );
-
+    const updateCompactLayout = () => {
+        const minimumWidth = clawButton.hidden ? 1000 : 1240;
+        gameArea.classList.toggle("compact-game", gameArea.clientWidth < minimumWidth);
+    };
+    const layoutObserver = new ResizeObserver(updateCompactLayout);
+    updateCompactLayout();
     layoutObserver.observe(gameArea);
+    layoutObserver.observe(toolbar);
+    const measureStela = () => {
+        const area = gameArea.getBoundingClientRect();
+        gameArea.style.setProperty("--stela-unit", `${Math.min(area.width / 100, area.height / 62)}px`);
+        gameArea.style.setProperty("--chamber-banner-size", `${bannerSize.getBoundingClientRect().height}px`);
+    };
+    const stelaObserver = new ResizeObserver(measureStela);
+    stelaObserver.observe(gameArea);
+    stelaObserver.observe(bannerSize);
+    new ResizeObserver(() => { canvasSizeDirty = true; }).observe(canvas);
 
-    // Move the remaining settings groups into the menu.
+    measureStela();
+
+    // Keep player-facing controls separate from experimental parameters.
+    for (const id of ["interactionSelect", "zoomInput", "resetViewButton"]) {
+        const label = document.querySelector(`label[for="${id}"]`);
+        const control = document.getElementById(id);
+        if (label && !label.contains(control)) settingsContent.append(label);
+        moveWithHelp(id, settingsContent);
+    }
+
+    // Move numerical experiment controls into Physics Tools.
     for (const group of document.querySelectorAll("main > .controls")) {
-        settingsContent.append(group);
+        physicsToolsContent.append(group);
     }
 
     // Move the physics visuals checkboxes.
@@ -2797,24 +3010,19 @@ window.addEventListener("DOMContentLoaded", () => {
         }
 
         syncSelectAll();
-        settingsContent.append(visuals);
+        physicsToolsContent.append(visuals);
     }
 
     // Move conservative mode; leave the support slider beside the game.
-    settingsContent.append(conservativeModeLabel);
+    physicsToolsContent.append(conservativeModeLabel);
 
     document.getElementById("mainMenuActions").after(
         liftLevelControls
     );
 
 
-    // Start on the project webpage for grading and validation.
-    setExpandedView(false);
-
-
-    // Start the game in the full-window expanded view.
-    //setExpandedView(true);
-    //uncomment the above line to start in expanded view for testing purposes.
+    // Use the window-filling game view by default; browser fullscreen is optional.
+    setExpandedView(true);
 
     // Start drawing after the game containers and controls exist.
     requestAnimationFrame(frame);

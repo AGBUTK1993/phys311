@@ -10,7 +10,6 @@ const root=(a)=>`<msqrt>${a}</msqrt>`;
 const math=expression=>`<math xmlns="${ns}" display="block"><mrow>${expression}</mrow></math>`;
 const get=(id,fallback=0)=>{const el=document.getElementById(id);return el?Number(el.value):fallback};
 const f=(n,d=3)=>Number.isFinite(n)?n.toFixed(d):'—';
-const rangeValues=()=>[...document.querySelectorAll('input[type="range"]')].map(el=>Number(el.value));
 const eq=(label,expression,result,description)=>({label,expression:math(expression),result,description});
 const sum=(s)=>s.reduce((a,b)=>a+b,0);
 const equations={
@@ -19,7 +18,7 @@ const equations={
  eq('Center of mass',`${sub('x','COM')}${mo('=')}${frac(`${sub('m','load')}${sub('x','load')}` ,`${sub('m','base')}${mo('+')}${sub('m','load')}`)}`,`${f(c)} m`,'Measured from the geometric center. Update the position and mass sliders.'),
  eq('Moment of inertia',`${sub('I','COM')}${mo('=')}${mo('∑')}${mo('(')}${sub('I','i')}${mo('+')}${sub('m','i')}${sup('d','2')}${mo(')')}`,`${f(I)} kg·m²`,'Parallel-axis theorem with a point-like inclusion.'),
  eq('Applied torque',`${mi('τ')}${mo('=')}${sub('r','⊥')}${mi('F')}`,`${f(tau)} N·m`,'Signed torque for the 12 N upward force at the geometric center.')];},
-'02':()=>{const xs=rangeValues().slice(0,4);if(xs.length!==4)return [];const c=sum(xs)/8;const Iboard=4*(2.4**2+.28**2)/12;const yCom=.09;const I=Iboard+4*(c*c+yCom*yCom)+sum(xs.map(x=>(.5*.12**2)+(x-c)**2+(.18-yCom)**2));return [
+'02':()=>{const jars=[0,1,2,3].map(i=>document.getElementById(`jar${i}`));if(jars.some(el=>!el))return [];const xs=jars.map(el=>Number(el.value));const c=sum(xs)/8;const Iboard=4*(2.4**2+.28**2)/12;const yCom=.09;const I=Iboard+4*(c*c+yCom*yCom)+sum(xs.map(x=>(.5*.12**2)+(x-c)**2+(.18-yCom)**2));return [
  eq('Combined mass',`${mi('M')}${mo('=')}${sub('m','board')}${mo('+')}${mo('∑')}${sub('m','jar')}`,`${f(8,1)} kg`,'Four 1 kg jars, each rigidly fixed to a 4 kg board.'),
  eq('Combined center of mass',`${sub('x','COM')}${mo('=')}${frac(`${mo('∑')}${sub('m','i')}${sub('x','i')}`,`${mi('M')}`)}`,`${f(c)} m`,'The four jar sliders alter the combined mass distribution.'),
  eq('Composite moment of inertia',`${sub('I','COM')}${mo('=')}${mo('∑')}${mo('(')}${sub('I','i')}${mo('+')}${sub('m','i')}${sup('d','2')}${mo(')')}`,`${f(I)} kg·m²`,'Includes each disk’s intrinsic inertia and its displacement from the combined COM.'),
@@ -52,24 +51,40 @@ if(demoId){
   const host=document.createElement('section');host.className='lab-equations lab-equations-wide';
   host.innerHTML='<h2>Interactive physics equations</h2><p class="lab-equations-intro">These equations update with the parameters above. Change a slider, then compare the calculated quantities with the simulated motion. They explain the model; they do not replace its numerical solver.</p><div class="lab-formulas" aria-live="polite"></div>';
   (layout||document.querySelector('main')||document.body).insertAdjacentElement('afterend',host);
+  const container=host.querySelector('.lab-formulas');
+  const cards=new Map();
   const refresh=()=>{
-    const container=host.querySelector('.lab-formulas');
-    const cards=(equations[id]?.()||[]).map(({label,expression,result,description})=>{
-      const card=document.createElement('article');card.className='lab-eq';
-      const heading=document.createElement('h3');heading.textContent=label;
-      const formula=document.createElement('div');formula.className='lab-eq-math';
-      const parsed=new DOMParser().parseFromString(expression,'application/xml');
-      const node=parsed.documentElement;
-      if(node.nodeName==='parsererror'){formula.textContent='Equation unavailable';}else{formula.append(document.importNode(node,true));}
-      const value=document.createElement('strong');value.className='lab-eq-value';value.textContent=result;
-      const detail=document.createElement('p');detail.textContent=description;
-      card.append(heading,formula,value,detail);return card;
-    });container.replaceChildren(...cards);
+    const active=new Set();
+    for(const {label,expression,result,description} of equations[id]?.()||[]){
+      active.add(label);
+      let entry=cards.get(label);
+      if(!entry){
+        const card=document.createElement('article');card.className='lab-eq';
+        const heading=document.createElement('h3');heading.textContent=label;
+        const formula=document.createElement('div');formula.className='lab-eq-math';
+        const parsed=new DOMParser().parseFromString(expression,'application/xml');
+        const node=parsed.documentElement;
+        if(node.nodeName==='parsererror')formula.textContent='Equation unavailable';
+        else formula.append(document.importNode(node,true));
+        const value=document.createElement('strong');value.className='lab-eq-value';
+        const detail=document.createElement('p');
+        card.append(heading,formula,value,detail);
+        entry={card,value,detail};
+        cards.set(label,entry);
+        container.append(card);
+      }
+      if(entry.value.textContent!==result)entry.value.textContent=result;
+      if(entry.detail.textContent!==description)entry.detail.textContent=description;
+    }
+    for(const [label,entry] of cards){
+      if(active.has(label))continue;
+      entry.card.remove();
+      cards.delete(label);
+    }
   };
-  document.querySelectorAll('input[type="range"]').forEach(s=>s.addEventListener('input',refresh));
-  document.querySelectorAll('select').forEach(s=>s.addEventListener('change',refresh));
-  document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>queueMicrotask(refresh)));
-  // Dynamic G02 jar sliders arrive after this module loads; a delegated listener covers them.
+  // Delegation also covers the jar controls that G02 creates on load.
   document.addEventListener('input',e=>{if(e.target?.matches?.('input[type="range"]'))refresh()});
+  document.addEventListener('change',e=>{if(e.target?.matches?.('select'))refresh()});
+  document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>queueMicrotask(refresh)));
   refresh();
 }

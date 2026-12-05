@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 100" width="168" height="100">
+ <defs><path id="s" d="M0 0 L-1 -9 M0 0 L8 -3 M0 0 L5 7 M0 0 L-5 8 M0 0 L-8 -2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></defs>
+ <g color="#ffca79" opacity=".79">
+ <use href="#s" transform="translate(17 16) rotate(-8)"/><use href="#s" transform="translate(51 17) rotate(8) scale(.87)"/><use href="#s" transform="translate(84 15) rotate(-11)"/><use href="#s" transform="translate(117 17) rotate(5)"/><use href="#s" transform="translate(151 15) rotate(-2)"/>
+ <use href="#s" transform="translate(10 41) rotate(5)"/><use href="#s" transform="translate(43 40) rotate(-9)"/><use href="#s" transform="translate(76 39) rotate(6)"/><use href="#s" transform="translate(110 40) rotate(8) scale(.9)"/><use href="#s" transform="translate(143 41) rotate(-4)"/>
+ <use href="#s" transform="translate(17 65) rotate(-6)"/><use href="#s" transform="translate(51 67) rotate(1)"/><use href="#s" transform="translate(85 65) rotate(7)"/><use href="#s" transform="translate(118 66) rotate(-8)"/><use href="#s" transform="translate(151 66) rotate(9)"/>
+ <use href="#s" transform="translate(9 90) rotate(-4)"/><use href="#s" transform="translate(43 90) rotate(4) scale(.9)"/><use href="#s" transform="translate(77 89) rotate(-9)"/><use href="#s" transform="translate(109 91) rotate(4)"/><use href="#s" transform="translate(143 90) rotate(-6)"/>
+ </g>
+</svg>

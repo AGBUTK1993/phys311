@@ -1,0 +1,12 @@
+.formula-mode{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.5rem 0}
+.formula-mode select{font:inherit;color:inherit;background:#2a251f;border:1px solid #a47b54;border-radius:.3rem;padding:.25rem}
+.formula-card{color:#fae4c5;background:#291f19;border-left:2px solid #c89a5b;padding:.65rem .75rem;margin:.5rem 0;overflow-wrap:anywhere}
+.formula-card h3{margin:0 0 .3rem;font:600 .82rem system-ui}
+.formula-card :is(.formula-symbolic,.formula-numeric){color:#ffd994;font:1.1rem/1.45 Georgia,serif;margin-bottom:.35rem}
+.formula-card .formula-numeric{display:none}
+.formula-mode:has(select option[value="numeric"]:checked) + .formula-list .formula-symbolic{display:none}
+.formula-mode:has(select option[value="numeric"]:checked) + .formula-list .formula-numeric{display:block}
+.formula-card summary{cursor:pointer;color:#e6ba87;font-size:.82rem}
+.formula-card details p{font-size:.88rem;margin:.3rem 0 .55rem}
+.formula-card details ul { margin: .3rem 0 .55rem; padding-inline-start: 1.1rem; font-size: .88rem; }
+.formula-card details li + li { margin-top: .25rem; }

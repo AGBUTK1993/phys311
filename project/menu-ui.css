@@ -1,3 +1,6 @@
+@import url("https://fonts.googleapis.com/css2?family=Almendra+SC&family=Cinzel+Decorative:wght@700&display=swap");
+@import url("./sandstone-screens.css");
+
 /* =========================================================
    THE BURIAL SHAFT — Splash Screen and Main Menu
    ========================================================= */
@@ -91,45 +94,239 @@
    ========================================================= */
 
 #main-menu {
-    background:
-        radial-gradient(circle at center,
-            rgba(255, 215, 120, 0.1),
-            transparent 55%),
-        linear-gradient(to bottom, #102c33, #06171c);
+    background: #253737;
+    overflow: hidden;
+    isolation: isolate;
+    color: #fff0cb;
+    justify-content: flex-start;
+    padding: 0;
+}
 
-    color: #f2e4b8;
+#main-menu::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("./assets/main-menu-temple.svg") right bottom / contain no-repeat;
+}
+
+#main-menu .menu-panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    container-type: inline-size;
+    width: min(32%, 450px);
+    height: 100%;
+    overflow-y: auto;
+    padding: clamp(16px, 3vw, 48px);
+    background:
+        repeating-linear-gradient(var(--panel-edge-angle, 180deg),
+            #d9a035 0 10px, #43838a 10px 20px)
+            var(--panel-edge-position, right top) / var(--panel-edge-size, 6px 100%) no-repeat,
+        linear-gradient(135deg, #241510b5 0%, #472a1a64 44%, transparent 96%),
+        #dfa06b url("./assets/menu-sandstone.svg") center top / 360px 540px repeat;
+    border-right: 1px solid #69451f;
+}
+
+#main-menu .menu-title {
+    position: relative;
+    isolation: isolate;
+    margin: 0 0 clamp(16px, 4vh, 44px);
+    padding: .22em 0;
+    color: #3b1c10;
+    font: 400 clamp(1rem, 10.3cqi, 2.65rem) / 1.04 "Almendra SC", Georgia, serif;
     text-align: center;
 }
 
-.menu-panel {
+#main-menu .menu-title::before {
+    content: "";
+    position: absolute;
+    inset: -42% -5% -34%;
+    z-index: -1;
+    background: radial-gradient(ellipse at 50% 63%, #ffc67b9c, #ffab5445 44%, transparent 72%);
+    pointer-events: none;
+}
+
+#main-menu .menu-title-prefix {
+    display: block;
+    font-size: .59em;
+    letter-spacing: .15em;
+    margin-bottom: .21em;
+}
+
+#main-menu .menu-title-name {
+    display: block;
+    white-space: nowrap;
+    font-size: 1.46em;
+    -webkit-text-stroke: .8px #110a07;
+    paint-order: stroke fill;
+}
+
+@supports (background-clip: text) {
+    #main-menu :is(.menu-title-prefix, .menu-title-name) {
+        background: radial-gradient(ellipse at 50% 135%,
+            #fff0b1 0%, #ff9d3d 22%, #b54616 42%, #382018 70%, #21120f 100%);
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        -webkit-text-stroke: .8px #110a07;
+        paint-order: stroke fill;
+        filter: drop-shadow(0 1px 0 #ffe0ae) drop-shadow(0 2px 3px #ff7c2c92);
+    }
+}
+
+#main-menu .menu-buttons {
+    display: grid;
+    margin-left: 8px;
+    gap: clamp(4px, 1vh, 12px);
+}
+
+/* The main options alternate crimson and scarab blue. */
+#main-menu {
+    --cartouche-gold: linear-gradient(to bottom left,
+        #fff0bc 0%, #ffba60 15%, #fd961b 39%, #bf6209 75%, #874109 100%);
+    --cartouche-sandstone: #dfa06b;
+    --cartouche-crimson: #8d2039;
+    --cartouche-blue: #174e78;
+    --cartouche-play: var(--cartouche-crimson);
+    --cartouche-level-select: var(--cartouche-blue);
+    --cartouche-mini-games: var(--cartouche-crimson);
+    --cartouche-settings: var(--cartouche-blue);
+    --cartouche-physics: var(--cartouche-crimson);
+    --cartouche-project-page: var(--cartouche-blue);
+}
+
+#main-menu #play-button { --cartouche-fill: var(--cartouche-play); }
+#main-menu #level-select-button { --cartouche-fill: var(--cartouche-level-select); }
+#main-menu #mini-games-button { --cartouche-fill: var(--cartouche-mini-games); }
+#main-menu #main-settings-button { --cartouche-fill: var(--cartouche-settings); }
+#main-menu .menu-buttons > a { --cartouche-fill: var(--cartouche-physics); }
+#main-menu #main-project-page-button { --cartouche-fill: var(--cartouche-project-page); }
+
+#main-menu :is(.menu-button, .main-menu-scenes button) {
+    position: relative;
+    display: block;
     box-sizing: border-box;
-    background: rgba(16, 44, 51, 0.9);
-    border: 2px solid #c8a96b;
-    border-radius: 18px;
-    padding: 2rem;
-    width: min(92vw, 460px);
-    max-height: 90vh;
-    overflow-y: auto;
-
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    width: 100%;
+    min-height: 42px;
+    padding: 0.45rem 1.1rem;
+    border: 5px solid transparent;
+    border-radius: 999px;
+    background:
+        linear-gradient(to bottom left, var(--cartouche-sheen, #fff0bc30), #00000024 78%) padding-box,
+        linear-gradient(var(--cartouche-fill, #505258) 0 0) padding-box,
+        var(--cartouche-gold) border-box;
+    box-shadow: inset 0 0 0 1px #78501f,
+        inset 0 0 0 3px var(--cartouche-sandstone),
+        0 0 0 1px #754016, -2px 3px 5px #38200e80;
+    color: #ffc66b;
+    text-shadow: 1px -1px 0 #fff0bc, -1px 1px 0 #9c4d0c, -1px 2px 2px #251207;
+    font: 700 clamp(.82rem, 1.65vw, 1.22rem) / 1.25 "Cinzel Decorative", Georgia, serif;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
 }
 
-.menu-title {
-    margin: 0 0 0.5rem;
-    font-size: clamp(2rem, 5vw, 3.2rem);
-    letter-spacing: 0.05em;
+/* The reference's ribbed binding and end bar, rotated to the left. */
+#main-menu :is(.menu-button, .main-menu-scenes button)::before,
+#main-menu :is(.menu-button, .main-menu-scenes button)::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
 }
 
-.menu-subtitle {
-    margin: 0 0 1.5rem;
-    font-size: 1rem;
-    opacity: 0.85;
+#main-menu :is(.menu-button, .main-menu-scenes button)::before {
+    inset: 50% auto auto -16px;
+    width: 15px;
+    height: 42%;
+    transform: translateY(-50%);
+    border: 1px solid #8e581e;
+    border-radius: 3px;
+    background: repeating-linear-gradient(to bottom,
+        #88420f 0 1px, #cd6904 1px 2px, #ffda94 2px 3px, #fd961b 3px 4px);
+    box-shadow: inset 0 0 0 1px #ffe3a77a;
 }
 
-.menu-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
+#main-menu :is(.menu-button, .main-menu-scenes button)::after {
+    inset: 50% auto auto -20px;
+    width: 7px;
+    height: calc(100% + 6px);
+    transform: translateY(-50%);
+    border: 1px solid #8e581e;
+    border-radius: 999px;
+    background: linear-gradient(to bottom left, #ffe3a0, #d58a32 46%, #8e4818);
+    box-shadow: 0 1px 2px #59341c70;
+}
+
+#main-menu #play-button {
+    font-size: clamp(1.15rem, 2.1vw, 1.6rem);
+}
+
+#main-menu :is(.menu-button, .main-menu-scenes button):hover {
+    --cartouche-sheen: #fff0bc47;
+    transform: none;
+}
+
+#main-menu :is(.menu-button, .main-menu-scenes button):focus-visible {
+    outline: 2px solid #33231b;
+    outline-offset: 3px;
+}
+
+#main-menu .main-menu-minigames summary {
+    list-style-position: inside;
+    display: list-item;
+}
+
+#main-menu .main-menu-minigames[open] .main-menu-scenes {
+    display: grid;
+    gap: 6px;
+    padding: 6px .65rem 2px;
+}
+
+#main-menu .main-menu-scenes button {
+    --cartouche-fill: var(--cartouche-blue);
+    min-height: 36px;
+    font-size: .95rem;
+}
+
+#main-menu .main-menu-scenes button:nth-child(even) {
+    --cartouche-fill: var(--cartouche-crimson);
+}
+
+#gameMenu.from-main-menu :is(#menuResume, #menuChamberSelect, #menuRestart, #menuClose, #menuProjectPage, #gameMenuStatus, .menu-hint) {
+    display: none;
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+    #main-menu {
+        flex-direction: column;
+    }
+
+    #main-menu::before {
+        position: static;
+        flex: 0 0 auto;
+        width: 100%;
+        aspect-ratio: 1670 / 942;
+        max-height: 45%;
+        background-position: center;
+    }
+
+    #main-menu .menu-panel {
+        flex: 1;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 12px 20px;
+        border-right: 0;
+        border-top: 1px solid #69451f;
+        --panel-edge-angle: 90deg;
+        --panel-edge-position: left top;
+        --panel-edge-size: 100% 5px;
+    }
+
+    #main-menu .menu-title {
+        margin-bottom: 6px;
+    }
 }
 
 .menu-button {
@@ -208,13 +405,6 @@
 }
 
 #chamber-select {
-    background:
-        radial-gradient(circle at top,
-            rgba(201, 169, 107, 0.12),
-            transparent 55%),
-        linear-gradient(to bottom, #102c33, #06171c);
-
-    color: #f2e4b8;
     overflow-y: auto;
     align-items: flex-start;
 }
@@ -234,11 +424,6 @@
     text-align: center;
 }
 
-.chamber-select-header h1 {
-    color: #f2e4b8;
-    font-size: clamp(2rem, 5vw, 3rem);
-    margin: 0 0 10px;
-}
 
 .chamber-select-header p {
     margin: 0;
@@ -413,3 +598,565 @@
 
 .physics-laboratory-card { border-style:dashed; border-color:#d6ae67; }
 .physics-laboratory-card .chamber-preview { background:linear-gradient(145deg,#16353b,#473622); }
+
+/* The paged selector keeps its header, cards and controls in the viewport. */
+#chamber-select.chamber-paged { overflow: hidden; }
+#chamber-select.chamber-paged .chamber-select-layout {
+    height: 100%;
+    min-height: 0;
+    padding: calc(var(--cornice-height, 0px) + 6px) 0 4px;
+    gap: clamp(5px, 1vh, 10px);
+}
+
+#chamber-select.chamber-paged .chamber-select-header h1 {
+    font-size: clamp(1.5rem, 5vh, 2.7rem);
+    margin-bottom: 0;
+}
+
+#chamber-select.chamber-paged .chamber-select-header p {
+    font-size: .88rem;
+    margin: .25rem auto 0;
+    padding: .3em .65em;
+}
+
+#chamber-select.chamber-paged .chamber-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+    gap: clamp(6px, 1.5vh, 15px);
+}
+
+#chamber-select.chamber-paged :is(.chamber-card, .advanced-hoist-card) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+
+#chamber-select.chamber-paged [hidden] { display: none !important; }
+
+#chamber-select.chamber-paged .chamber-preview {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    aspect-ratio: auto;
+}
+
+#chamber-select.chamber-paged .chamber-preview img { height: 100%; object-fit: contain; }
+#chamber-select.chamber-paged .chamber-card-info {
+    flex: 0 0 auto;
+    padding: clamp(5px, 1.1vh, 12px);
+    font-size: clamp(.76rem, 1.7vh, .96rem);
+}
+#chamber-select.chamber-paged .chamber-card-info h2 { font-size: 1.06em; margin-bottom: .2em; }
+#chamber-select.chamber-paged .chamber-card-info p { margin: .15em 0; line-height: 1.2; }
+
+#chamber-select .chamber-pagination,
+#chamber-select.chamber-paged .chamber-select-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 12px;
+    margin: 0;
+}
+
+#chamber-select .chamber-pagination span {
+    padding: .25em .6em;
+    border-radius: 4px;
+    background: #f4d1a7;
+    color: #28170f;
+    font-size: .88rem;
+}
+
+#chamber-select.chamber-paged :is(.chamber-pagination, .chamber-select-footer) .menu-button {
+    min-width: 0;
+    padding: .35rem .7rem;
+    font-size: .84rem;
+}
+
+@media (max-height: 609px) and (min-width: 560px) {
+    #chamber-select.chamber-paged .chamber-grid { grid-template-rows: minmax(0, 1fr); }
+}
+@media (max-width: 639px) and (min-height: 610px), (max-width: 559px) {
+    #chamber-select.chamber-paged .chamber-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 559px) and (max-height: 579px) {
+    #chamber-select.chamber-paged .chamber-grid { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+}
+@media (max-height: 480px) {
+    #chamber-select.chamber-paged { padding: 6px 10px; }
+    #chamber-select.chamber-paged .chamber-select-header p { display: none; }
+}
+
+/* Mini Games uses the same carved sandstone as Chamber Select. */
+#mini-games {
+    color: #352012;
+    background:
+        radial-gradient(ellipse at 50% 22%, #ffcf9277, transparent 55%),
+        linear-gradient(120deg, #41281e78, transparent),
+        #dfa06b url("./assets/menu-sandstone.svg") center / 360px 540px repeat;
+    overflow-y: auto;
+    align-items: safe center;
+}
+
+.mini-games-layout {
+    width: min(100%, 28rem);
+    text-align: center;
+}
+
+.mini-games-layout h1 {
+    margin-top: 0;
+    font: 400 clamp(2rem, 7vw, 3.6rem) "Almendra SC", Georgia, serif;
+    text-shadow: 0 1px #ffdb9e;
+}
+
+.mini-games-options { display: grid; gap: .7rem; margin-bottom: 1rem; }
+
+/* Outer roll shadows frame the open writing surface. */
+#gameMenu.papyrus-menu {
+    width: min(94vw, 32rem);
+    box-sizing: border-box;
+    max-height: calc(100dvh - 1.5rem);
+    padding: 1.8rem clamp(1rem, 5vw, 2.2rem);
+    border: 1px solid #79502f;
+    border-radius: 14px / 9px;
+    background:
+        linear-gradient(to bottom, #783f20, #e7b979 7px, #f8dda6 11px, #aa683b 17px,
+            transparent 23px calc(100% - 23px), #aa683b calc(100% - 17px),
+            #f8dda6 calc(100% - 11px), #e7b979 calc(100% - 7px), #783f20),
+        repeating-linear-gradient(0deg, #734c2a12 0 1px, transparent 1px 6px),
+        linear-gradient(90deg, #bc8852, #f4d7a3 13% 86%, #c68a54);
+    color: #321d13;
+    box-shadow: 0 12px 40px #1b0c0baa;
+}
+
+#gameMenu.papyrus-menu :is(h2, #gameMenuStatus) { color: #321d13; text-align: center; }
+#gameMenu.papyrus-menu h2 { font-family: "Almendra SC", Georgia, serif; }
+#gameMenu.papyrus-menu #mainMenuActions { display: grid; gap: .55rem; }
+#gameMenu.papyrus-menu #menuRestart { grid-column: auto; }
+#gameMenu.papyrus-menu :is(#menuMainMenu, #menuChamberSelect) { grid-column: 1 / -1; }
+#gameMenu.papyrus-menu #menuChamberSelect[hidden] { display: none; }
+
+#gameMenu.papyrus-menu > details { margin: .55rem 0; padding: 0; border: 0; }
+#gameMenu.papyrus-menu :is(#mainMenuActions > button, details > summary, #menuProjectPage) {
+    box-sizing: border-box;
+    width: 100%;
+    padding: .58rem .7rem;
+    border: 1px solid #805439;
+    border-radius: 5px;
+    color: #fff0cf;
+    background: linear-gradient(#71482e, #50331f);
+    text-align: center;
+    font: 600 1rem Georgia, serif;
+    cursor: pointer;
+}
+#gameMenu.papyrus-menu :is(#mainMenuActions > button, details > summary, #menuProjectPage):hover {
+    background: #805234;
+}
+#gameMenu.papyrus-menu summary { list-style-position: inside; }
+#gameMenu.papyrus-menu :is(#menuSettingsContent, #menuPhysicsToolsContent) { padding: .55rem 0; }
+#gameMenu.papyrus-menu .pause-control-group { display: grid; gap: .4rem; }
+#gameMenu.papyrus-menu .menu-actions:empty { display: none; }
+#gameMenu.papyrus-menu.from-main-menu :is(#mainMenuActions, #menuPhysicsTools, #menuProjectPage) { display: none; }
+
+/* Side curls frame the exposed writing surface. */
+#gameMenu.papyrus-menu {
+    border: 0;
+    border-radius: 3px;
+    padding: 1.35rem clamp(1.9rem, 7vw, 3.45rem);
+    background:
+        linear-gradient(90deg, #845534 0, #f3d6a1 1%, #c4915e 3%, #936037 5.5%, transparent 8% 92%, #91613b 94.5%, #d8a875 97%, #ffe5ab 99%, #825332),
+        repeating-linear-gradient(2deg, #70442214 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(93deg, #7044220c 0 1px, transparent 1px 7px),
+        radial-gradient(ellipse at 50% 38%, #f8e2b8 10%, #d0a16e 100%);
+}
+
+#gameMenu.papyrus-menu {
+    padding-inline: clamp(2.45rem, 10vw, 4.45rem);
+    background:
+        linear-gradient(90deg, #805331, #f7dea9 2.5%, #cb9a66 5%, #aa754a 7%, #75492d 9%, transparent 12% 88%, #75492d 91%, #aa754a 93%, #cb9a66 95%, #f7dea9 97.5%, #805331),
+        repeating-linear-gradient(2deg, #70442214 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(93deg, #7044220c 0 1px, transparent 1px 7px),
+        radial-gradient(ellipse at center, #f8e2b8 10%, #d0a16e 100%);
+}
+
+.game-area .claw-latch-button {
+    color: #fff1cb;
+    background: #163a42;
+    border: 1px solid #bfa068;
+    padding: .55rem .85rem;
+    border-radius: .35rem;
+    cursor: pointer;
+}
+.game-area .claw-latch-button[hidden] { display: none; }
+
+.game-area .chamber-timer {
+    left: auto;
+    right: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Keep the chamber name and clock together, away from the fullscreen control. */
+.game-area .chamber-labels {
+    position: absolute;
+    z-index: 5;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: .35rem;
+    width: max-content;
+    max-width: calc(100% - min(42%, 13rem));
+    pointer-events: none;
+}
+.game-area:is(:fullscreen, .is-expanded) .chamber-labels {
+    top: calc(var(--banner-height) + 8px);
+}
+.game-area .chamber-labels > .chamber-badge {
+    position: static;
+    max-width: none;
+    min-width: 0;
+    font: inherit;
+    font-size: clamp(.58rem, 1.6vw, .75rem);
+}
+.game-area .chamber-labels > .chamber-timer {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    background: #6c243a;
+    color: #fff1c3;
+    border-color: #f3bd66;
+}
+.game-area #energyPanel.game-energy-panel {
+    top: 58px;
+    left: 12px;
+    transform: none;
+    width: min(450px, calc(100% - 24px));
+    max-height: calc(100% - 70px);
+}
+.game-area:is(:fullscreen, .is-expanded) #energyPanel.game-energy-panel {
+    top: calc(var(--banner-height) + 48px);
+    max-height: calc(100% - var(--banner-height) - 60px);
+}
+.game-area #energyPanel #energyCanvas {
+    height: clamp(128px, 24vh, 180px);
+}
+#pageEnergyCanvas { display: block; width: 100%; height: 180px; }
+.game-area .completion-score > p { margin: .22rem 0; }
+.game-area .completion-score > p:first-child { font-size: 1.1em; }
+.game-area .chamber-complete-actions {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: .5rem;
+}
+.game-area .chamber-complete-actions > button {
+    width: 100%;
+    min-width: 0;
+    line-height: 1.25;
+}
+.game-area .chamber-complete-panel {
+    max-height: calc(100% - 24px);
+    overflow-y: auto;
+}
+.game-area, .game-area :is(button, input, select, output, summary, .chamber-badge),
+#ui-overlay-root :is(button, input, select, output, p, label, a) {
+    font-family: "Cinzel Decorative", Georgia, serif;
+    font-weight: 700;
+}
+
+/* Keep both labels readable below the ordinary and expanded banners. */
+.game-area .chamber-labels {
+    top: var(--chamber-label-top, 68px);
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: calc(100% - 24px);
+}
+.game-area:is(:fullscreen, .is-expanded) .chamber-labels {
+    top: calc(var(--banner-height) + 8px);
+}
+.game-area .chamber-labels > .chamber-badge {
+    flex: none;
+    white-space: normal;
+}
+.game-area #energyPanel.game-energy-panel { top: 145px; }
+.game-area:is(:fullscreen, .is-expanded) #energyPanel.game-energy-panel {
+    top: calc(var(--banner-height) + 85px);
+}
+.game-area #restartButton,
+.game-area #pauseButton {
+    font-family: "Cinzel Decorative", Georgia, serif;
+    font-weight: 700;
+}
+
+.game-area .sandstone-stela {
+    --stela-gold: #ffe5a1;
+    --stela-foot: calc(var(--slider-panel-height, 76px) + 10px);
+    isolation: isolate;
+    top: auto;
+    bottom: 0;
+    width: min(580px, calc(100% - 24px));
+    max-height: calc(100% - 92px);
+    transform: translateX(-50%);
+    padding: clamp(.6rem, 1.5vw, 1.1rem) clamp(.7rem, 2vw, 1.25rem) var(--stela-foot);
+    display: grid;
+    grid-template-columns: minmax(54px, 24%) minmax(0, 1fr);
+    gap: .35rem .85rem;
+    overflow: auto;
+    background:
+        linear-gradient(120deg, #59311de8, #905b36e0 52%, #58301de8),
+        #aa774b url("./assets/menu-sandstone.svg") center / 340px auto repeat;
+    color: var(--stela-gold);
+    border: 3px double #dc9d55;
+    border-bottom: 0;
+    border-radius: 45% 45% 0 0 / 10% 10% 0 0;
+    box-shadow: inset 0 0 0 4px #734622, inset 0 0 0 6px #af7d4d, 0 5px 20px #27150999;
+}
+.game-area .sandstone-stela[hidden] { display: none; }
+.game-area:has(.sandstone-stela:not([hidden])) #gameSliderPanel { z-index: 10; }
+.sandstone-stela h2,
+.sandstone-stela .chamber-complete-actions { grid-column: 1 / -1; }
+.sandstone-stela h2 { margin: .45rem 0 0; font-size: clamp(1rem, 2.7vw, 1.65rem); }
+.sandstone-stela .stela-award {
+    align-self: center;
+    width: 100%;
+    height: clamp(75px, 15vh, 155px);
+    object-fit: contain;
+    filter: drop-shadow(1px 2px 2px #361d12);
+}
+.sandstone-stela .stela-inscription { text-shadow: 0 1px 2px #351b0e; font-size: clamp(.65rem, 1.45vw, .95rem); }
+.sandstone-stela .stela-inscription > p { margin: .1rem 0 .3rem; }
+.sandstone-stela .chamber-complete-actions { margin: .3rem 0 0; }
+.game-area .sandstone-stela .chamber-complete-actions > button {
+    min-height: 34px;
+    padding: .3rem;
+    color: var(--stela-gold);
+    font-size: clamp(.57rem, 1.25vw, .82rem);
+    background: #65253a;
+    border: 2px double #eeb65b;
+    border-radius: 999px;
+}
+.game-area .sandstone-stela .chamber-complete-actions > button:focus-visible { outline: 2px solid #fff3bf; }
+
+/* The badge lives inside the banner; the hourglass sits just below it. */
+.game-area .chamber-labels,
+.game-area:is(:fullscreen, .is-expanded) .chamber-labels {
+    inset: 0 auto auto max(12px, env(safe-area-inset-left));
+    display: block;
+    width: min(43%, 26rem);
+    max-width: none;
+    height: var(--chamber-banner-size, 64px);
+}
+.game-area .chamber-labels #gameChamberBadge {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: 100%;
+    padding: .4rem .62rem;
+    overflow-wrap: normal;
+    background: #142a305c;
+    text-wrap: balance;
+}
+.chamber-score-hud {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    display: inline-flex;
+    align-items: stretch;
+    width: max-content;
+    max-width: min(calc(100vw - 24px), 18rem);
+    border: 1px solid #e3b870;
+    border-radius: .4rem;
+    overflow: hidden;
+    box-shadow: 0 2px 4px #3b2b2440;
+}
+.game-area .chamber-score-hud > .chamber-timer {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-width: 3.65rem;
+    margin: 0;
+    gap: .2rem;
+    padding: .4rem .5rem;
+    border: 0;
+    border-radius: 0;
+    background: #6c243a;
+    color: #fff1c3;
+}
+.game-area .chamber-score-hud[hidden],
+.game-area .chamber-score-hud > .chamber-timer[hidden] { display: none; }
+.chamber-timer svg { width: .95rem; height: 1rem; }
+.game-area #energyPanel.game-energy-panel,
+.game-area:is(:fullscreen, .is-expanded) #energyPanel.game-energy-panel {
+    top: calc(var(--chamber-banner-size, 64px) + 65px);
+}
+
+.game-area .sandstone-stela {
+    --unit: var(--stela-unit, 9px);
+    --gold-lettering: linear-gradient(180deg, #fff0b8 9%, #e9a047 38%, #fff2aa 51%, #ffc96b 63%, #bc7225 97%);
+    width: clamp(230px, 58%, 100%);
+    height: 95%;
+    max-height: calc(100% - var(--chamber-banner-size, 64px) + 20px);
+    grid-template-columns: minmax(0, 28%) minmax(0, 1fr);
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    gap: calc(var(--unit) * .35) calc(var(--unit) * 1.1);
+    padding: calc(var(--unit) * 1.4) calc(var(--unit) * 2) var(--stela-foot);
+    background:
+        url("./assets/stela-hieroglyphs.svg") center / 340px auto repeat,
+        linear-gradient(125deg, #5b574f 3%, #8b8376 50%, #534e46 100%);
+    border-color: #bbb09a;
+    box-shadow: inset 0 0 0 4px #3d3a35, inset 0 0 0 6px #ada497, 0 5px 20px #27150999;
+}
+.game-area .sandstone-stela h2 {
+    font-size: clamp(1rem, calc(var(--unit) * 4.25), 4.35rem);
+}
+.sandstone-stela .stela-award {
+    height: clamp(84px, calc(var(--unit) * 29), 430px);
+    max-height: 100%;
+    min-height: 0;
+}
+.sandstone-stela .stela-inscription {
+    align-self: center;
+    font-size: clamp(.67rem, calc(var(--unit) * 2.25), 2.15rem);
+    line-height: 1.32;
+}
+.sandstone-stela :is(h2, .stela-inscription p) {
+    color: #ffe2a0;
+    text-shadow: none;
+}
+@supports (background-clip: text) {
+    .sandstone-stela :is(h2, .stela-inscription p) {
+        background: var(--gold-lettering);
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 1px 1px #242018);
+    }
+}
+.game-area .sandstone-stela .chamber-complete-actions > button {
+    font-size: clamp(.56rem, calc(var(--unit) * 1.22), 1.1rem);
+    color: #ffdc8c;
+}
+@media (max-width: 620px) {
+    .game-area .sandstone-stela { width: calc(100% - 20px); }
+}
+@media (prefers-contrast: more) {
+    .sandstone-stela :is(h2, .stela-inscription p) { background: none; color: #fff0b8; }
+}
+
+.game-area .coordinate-overlay[hidden],
+.game-area .coordinate-overlay:empty { display: none; }
+.game-area:is(:fullscreen, .is-expanded) .coordinate-overlay,
+.game-area .coordinate-overlay {
+    inset: calc(var(--chamber-banner-size, 64px) + 128px) max(12px, env(safe-area-inset-right)) auto auto;
+    width: max-content;
+    max-width: min(42%, 19rem);
+    padding: .3rem .5rem;
+    color: #fff2cb;
+    background: #203d42f0;
+}
+.game-area .chamber-scoring-targets {
+    display: grid;
+    gap: .14rem;
+    width: max-content;
+    max-width: min(100%, 15rem);
+    padding: .42rem .6rem;
+    border-left: 1px solid #e3b870;
+    background: #203f40;
+    color: #fff0c7;
+    font: 600 clamp(.66rem, 1.15vw, .84rem)/1.22 system-ui, sans-serif;
+}
+.game-area .chamber-scoring-targets[hidden] { display: none; }
+.chamber-scoring-targets span:first-child { color: #ffc976; font-weight: 750; }
+.game-area:has(.chamber-scoring-targets:not([hidden])) #energyPanel.game-energy-panel {
+    top: calc(var(--chamber-banner-size, 64px) + 102px);
+}
+#gameMenu.papyrus-menu {
+    background:
+        linear-gradient(90deg, #805331, #f7dea9 2.5%, #cb9a66 5%, #aa754a 7%, #75492d 9%, transparent 12% 88%, #75492d 91%, #aa754a 93%, #cb9a66 95%, #f7dea9 97.5%, #805331),
+        url("./assets/papyrus-ink.svg") center top / min(82%, 30rem) auto repeat-y,
+        repeating-linear-gradient(2deg, #70442214 0 1px, transparent 1px 5px),
+        repeating-linear-gradient(93deg, #7044220c 0 1px, transparent 1px 7px),
+        radial-gradient(ellipse at center, #f8e2b8 10%, #d0a16e 100%);
+}
+
+/* The paper and its ink move together between horizontal rollers. */
+.game-area #controlsPanel.controls-scroll {
+    z-index: 12;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    width: min(29rem, calc(100% - 24px));
+    padding: 0;
+    overflow: hidden;
+    color: #321d13;
+    background: #e7c591;
+    border: 0;
+    border-radius: .45rem;
+    box-shadow: 0 10px 28px #25170e88;
+}
+.game-area #controlsPanel.controls-scroll[hidden] { display: none; }
+
+.controls-sheet {
+    overflow: auto;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+}
+.controls-sheet::-webkit-scrollbar { display: none; }
+
+.controls-sheet-content {
+    padding: 1rem clamp(1.1rem, 5vw, 2.5rem);
+    background:
+        linear-gradient(90deg, #bd8d58 0%, #f7e0b7bb 12% 88%, #bd8d58 100%),
+        url("./assets/papyrus-ink.svg") center top / 100% auto repeat-y,
+        #f4d7a4;
+}
+.controls-scroll h2 { font-family: "Almendra SC", Georgia, serif; }
+
+.game-area #controlsPanel.controls-scroll .scroll-roller {
+    width: 100%;
+    min-height: 2rem;
+    border: 1px solid #97673c;
+    border-radius: .45rem;
+    color: #ffe099;
+    text-shadow: 0 1px 2px #432713, 0 0 3px #432713;
+    background: linear-gradient(#785033, #c2925d 22%, #f3d5a2 38%, #c4915a 55%, #6f452c);
+}
+
+.game-area #controlsPanel.controls-scroll .panel-close {
+    position: static;
+    justify-self: center;
+    margin: .4rem;
+}
+
+.game-area:has(#controlsPanel[data-intro]:not([hidden]))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 11;
+    background: #172a2a47;
+}
+
+@media (max-width: 700px) {
+    .game-area.touch-layout:not(:fullscreen):not(.is-expanded) #controlsPanel.controls-scroll {
+        position: fixed;
+        z-index: 50;
+        width: auto;
+    }
+}
+
+#gameMenu.papyrus-menu h2 {
+    font-size: clamp(1.85rem, 4.1vw, 3.05rem);
+    line-height: 1.05;
+}
+#gameMenu.papyrus-menu :is(h2, #gameMenuStatus) {
+    paint-order: stroke fill;
+    -webkit-text-stroke: 1.65px #efbd5d;
+    text-shadow: 0 -1px 1px #fff2b7, 0 2px 1px #976128, 0 0 4px #ffe6a1;
+}
+.game-area .sandstone-stela h2 {
+    font-size: clamp(1rem, calc(var(--unit) * 5.525), 5.65rem);
+    margin-top: calc(var(--unit) * 2.15);
+    line-height: 1.08;
+}

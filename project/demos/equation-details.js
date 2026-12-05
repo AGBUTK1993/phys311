@@ -6,6 +6,26 @@
   const MATH_NS='http://www.w3.org/1998/Math/MathML';
   const path=location.pathname;
   const key=(path.match(/\/demos\/([^/]+)\//)||[])[1]||'';
+  const concepts = {
+    demo01: 'Taylor §§3.3 and 10.1. The mass distribution locates the center of mass and sets the inertia that resists angular acceleration.',
+    demo02: 'Taylor §3.3. Component masses weight their positions when building the center of mass of a compound body.',
+    demo03: 'Taylor §§1.4 and 3.4. Force balance governs sliding, and moments about a support edge govern tipping.',
+    demo04: 'Taylor §5.1. In the elastic range the stretching force is proportional to extension.',
+    demo05: 'Taylor §16.1. A string’s tension and linear mass density affect how disturbances propagate.',
+    demo06: 'Taylor §§3.4 and 10.2. Net torque changes rotation; the winch radius converts line tension into torque.',
+    demo07: 'Taylor §§5.1–5.2. A restoring acceleration is approximately proportional to displacement near the stable equilibrium.',
+    demo08: 'Taylor §§3.4 and 10.2. The moment arm determines applied torque, and moment of inertia determines angular acceleration.',
+    demo09: 'Taylor §§1.4 and 3.1. A contact impulse changes momentum; the lab’s restitution parameter specifies the speed retained along the contact normal.',
+    demo10: 'Taylor §1.4. Static friction can balance the applied force up to its limit; kinetic friction acts opposite the slip once motion starts.',
+    demo11: 'Taylor §3.4. Gravity produces a moment about the contact edge whose sign changes when the center of mass crosses that edge.',
+    demo12: 'Taylor §§1.7 and 7.2. The fixed rope length constrains the motion; tension supplies the force required along the rope.',
+    demo13: 'Taylor §5.2. The oscillator supplies an analytic reference against which the numerical trajectories and their errors can be compared.',
+    demo14: 'Taylor §§4.1 and 10.2. Rolling without slip couples translation to rotation, and energy can be shared between both.',
+    pulleys: 'Taylor §§1.4 and 3.4. The pulley forces must satisfy translational balance and produce a torque if tensions differ.',
+    'coupled-rolling': 'Taylor §§4.1 and 10.2. Rotation and translation are linked by the contact condition when the body rolls without slipping.',
+    'tipping-transitions': 'Taylor §§3.4 and 10.2. As contact shifts to an edge, the moment of gravity determines the direction of angular acceleration.',
+    'heavy-artifacts': 'Taylor §§1.4 and 3.4. Rope forces must balance both weight and moments for a supported load to remain at rest.'
+  };
   const values={
     demo01:{m:'mass',x:'xpos',F:()=>12,M:()=>4+v('mass')},
     demo02:{M:()=>8,F:()=>12},
@@ -209,6 +229,19 @@
     const expanded=new Map();
     function scanCards(){
       cards=[];
+      for (const group of host.querySelectorAll('.eq')) {
+        if (group.closest('.explorer-equation')) continue;
+        const formulas = [...group.querySelectorAll('math')].filter(math => !math.closest('details'));
+        if (formulas.length < 2) continue;
+        for (const formula of formulas) {
+          const card = document.createElement('div');
+          card.className = 'eq';
+          formula.setAttribute('display', 'block');
+          card.append(formula);
+          group.before(card);
+        }
+        group.classList.replace('eq', 'eq-shared-values');
+      }
       [...host.querySelectorAll('.eq,.lab-eq')].forEach((card,index)=>{
         if(card.closest('.explorer-equation'))return;
         const mathNodes=[...card.querySelectorAll('math')];if(!mathNodes.length)return;
@@ -257,6 +290,16 @@
         }
         detail.open=expanded.get(index)??detail.open;
         detail.addEventListener('toggle',()=>{if(detail.isConnected)expanded.set(index,detail.open);});
+        if (concepts[key] && !card.querySelector('.eqd-concept')) {
+          const concept = document.createElement('details');
+          concept.className = 'eqd-concept';
+          const label = document.createElement('summary');
+          label.textContent = '? Concept';
+          const explanation = document.createElement('p');
+          explanation.textContent = concepts[key];
+          concept.append(label, explanation);
+          card.append(concept);
+        }
         cards.push({index,card,detail,original:mathNodes.map(n=>n.cloneNode(true))});
       });
       update(true);

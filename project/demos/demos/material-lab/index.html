@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Material Mechanics Lab</title>
+<style>
+body{max-width:68rem;margin:1.5rem auto;padding:0 1rem;background:#2d241e;color:#fae4c5;font:1rem/1.5 system-ui}a,output{color:#ffcc7b}h1,h2{font-family:Georgia,serif}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(16rem,1fr);gap:1rem}section,aside{padding:1rem;background:#3c2e23;border:1px solid #98704a;border-radius:.5rem}
+label{display:flex;align-items:center;gap:.6rem;margin:.5rem 0}input{accent-color:#ffcc7b;max-width:8rem}
+button{background:#20505b;color:inherit;border:1px solid #98704a;padding:.35rem .65rem;font:inherit;border-radius:.35rem}
+svg{width:100%;display:block;margin-top:1rem;background:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px),#173039;background-size:28px 28px;border-radius:.5rem}
+svg text{font:15px system-ui;fill:#fae4c5}.eq{padding:.55rem .7rem;margin:.45rem 0;background:#291f19;border-left:2px solid #c89a5b}.eq span{font:1.1rem Georgia,serif;display:block;color:#ffd994}
+[hidden]{display:none!important}@media(max-width:740px){.layout{grid-template-columns:1fr}}
+</style>
+<main>
+<a href="../index.html">← Physics Laboratory</a><h1 id="title">Material Mechanics Lab</h1>
+<p id="loading" role="status">Loading model…</p>
+<div id="lab" class="layout" hidden><section>
+<label id="motion-label">Extension <input id="motion" type="range" min="0" max="60" step=".5" value="0"><output id="motion-value"></output></label>
+<label>Stiffness <input id="stiffness" type="range" min="5" max="12" value="8"><output id="stiffness-value"></output></label>
+<label>Threshold force <input id="strength" type="range" min="30" max="80" value="60"><output id="strength-value"></output></label>
+<label id="energy-label">Fracture energy <input id="energy" type="range" min=".8" max="2" step=".1" value="1.2"><output id="energy-value"></output></label>
+<button id="reset" type="button">Reset specimen</button>
+<svg id="plot" viewBox="0 0 600 305" role="img" aria-label="Specimen and force versus displacement"></svg>
+</section><aside><h2>Interactive equations</h2><div id="equations"></div><p id="guide"></p></aside></div>
+</main>
+<script type="module">
+import('./lab.js').catch(error => {
+    document.getElementById('loading').textContent = 'The model could not start. Keep all three lab files together.';
+    console.error(error);
+});
+</script>
+</html>

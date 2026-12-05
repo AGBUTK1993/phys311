@@ -32,6 +32,7 @@ export function drawHUD(ctx, world, initialEnergy, stats) {
   if (!debugPanel) {
     debugPanel = document.createElement("pre");
     debugPanel.className = "game-debug-panel";
+    debugPanel.hidden = !debugEnabled;
     debugPanel.setAttribute("role", "region");
     debugPanel.setAttribute("aria-label", "Debug panel");
     debugPanel.tabIndex = 0;
@@ -39,7 +40,9 @@ export function drawHUD(ctx, world, initialEnergy, stats) {
     gameArea.append(debugPanel);
   }
 
-  debugPanel.hidden = !debugEnabled;
+  const now = performance.now();
+  const pageDiagnosticsOpen = document.getElementById("pageDiagnostics")?.open;
+  if ((!debugEnabled && !pageDiagnosticsOpen) || (world === lastTextWorld && now - lastTextUpdate < 250)) return;
 
   const energy = world.totalEnergy();
   const momentum = world.totalMomentum();
@@ -96,7 +99,6 @@ export function drawHUD(ctx, world, initialEnergy, stats) {
     lines.push("Motor/damping: energy change is expected.");
   }
 
-  const now = performance.now();
   if (world !== lastTextWorld || now - lastTextUpdate >= 250) {
     debugPanel.replaceChildren();
 

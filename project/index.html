@@ -246,71 +246,24 @@
         </p>
         <pre id="performanceResults">No performance measurements yet.</pre>
 
-        <dialog id="gameMenu" aria-labelledby="gameMenuHeading">
+        <dialog id="gameMenu" class="papyrus-menu" aria-labelledby="gameMenuHeading">
             <h2 id="gameMenuHeading">The Burial Shaft</h2>
             <p id="gameMenuStatus">Game paused.</p>
-            <p class="menu-hint">
-                Press Esc to close settings and leave the game paused.
-                Press M again, choose Resume, or click Close menu
-                to continue playing.
-            </p>
-
             <div id="mainMenuActions" class="menu-actions">
-                <button id="menuResume" type="button" autofocus>
-                    Resume
-                </button>
-                <button id="menuChamberSelect" type="button">
-                    Chamber Select
-                </button>
-                <button id="menuRestart" type="button">
-                    Restart scene
-                </button>
-                <button id="menuMainMenu" type="button">
-                    Main Menu
-                </button>
-
+                <button id="menuResume" type="button" autofocus>Resume</button>
+                <button id="menuRestart" type="button">Restart</button>
+                <button id="menuMainMenu" type="button">Main Menu</button>
+                <button id="menuChamberSelect" type="button">Chamber Select</button>
             </div>
-
             <details id="menuSettings">
-                <summary>Settings and physics tools</summary>
-                <p>
-                    Scene and certain physics changes restart the simulation.
-                    Close the menu or select Resume when ready to continue.
-                </p>
-                <div id="menuSettingsContent"></div>
+                <summary>Settings</summary>
+                <div id="menuSettingsContent" class="pause-control-group"></div>
             </details>
-
-            <details class="menu-instructions">
-                <summary>Instructions</summary>
-                <p>
-                    In the Burial Shaft, move the support slider to guide the
-                    suspended artifact. Tab to the slider and use the arrow
-                    keys for keyboard control.
-                </p>
-                <p>
-                    Keep the entire artifact inside the delivery zone below
-                    0.2 m/s for one continuous simulated second.
-                    Moving the support can add or remove energy;
-                    damping gradually reduces the swing.
-                </p>
-                <p>
-                    Conservative mode fixes the support, removes damping,
-                    and disables delivery completion for physics testing.
-                </p>
-                <p>
-                    Other physics scenes retain their own controls and
-                    question-mark help buttons.
-                </p>
+            <details id="menuPhysicsTools">
+                <summary>Physics Tools</summary>
+                <div id="menuPhysicsToolsContent"></div>
             </details>
-
-            <button id="menuClose" type="button">
-                Close &amp; Resume
-            </button>
-
-            <button id="menuProjectPage" type="button">
-                View Project Page
-            </button>
-
+            <button id="menuProjectPage" type="button">View Project Page</button>
         </dialog>
 
     </main>
@@ -334,28 +287,26 @@
         <section id="main-menu" class="ui-screen" aria-label="Main menu">
 
             <div class="menu-panel">
-                <h1 class="menu-title">The Burial Shaft</h1>
-                <p class="menu-subtitle">
-                    An interactive mechanics game
-                </p>
-
-                <div class="menu-buttons">
-                    <button id="play-button" class="menu-button">
-                        Play
-                    </button>
-
-                    <button id="level-select-button" class="menu-button">
-                        Level Select
-                    </button>
-
-                    <button id="instructions-button" class="menu-button" disabled>
-                        Instructions
-                    </button>
-
-                    <button id="physics-lab-button" class="menu-button" disabled>
-                        Physics Lab
-                    </button>
+                <h1 class="menu-title"><span class="menu-title-prefix">THE</span> <span class="menu-title-name">BURIAL SHAFT</span></h1>
+                <nav class="menu-buttons" aria-label="Game options">
+                    <button id="play-button" class="menu-button" type="button">Play</button>
+                    <button id="level-select-button" class="menu-button" type="button">Level Select</button>
+                    <button id="mini-games-button" class="menu-button" type="button">Mini Games</button>
+                    <button id="main-settings-button" class="menu-button" type="button">Settings</button>
+                    <a class="menu-button" href="./demos/index.html">Physics</a>
+                    <button id="main-project-page-button" class="menu-button" type="button">Project Page</button>
+                </nav>
+            </div>
+        </section>
+        <section id="mini-games" class="ui-screen" aria-labelledby="mini-games-title">
+            <div class="mini-games-layout">
+                <h1 id="mini-games-title">Mini Games</h1>
+                <div class="mini-games-options">
+                    <button type="button" class="menu-button" data-menu-scene="box">Ball Box</button>
+                    <button type="button" class="menu-button" data-menu-scene="gravity">Gravitational Orbits</button>
+                    <button type="button" class="menu-button" data-menu-scene="springs">Spring Chain</button>
                 </div>
+                <button id="mini-games-back" type="button" class="menu-button">Back to Main Menu</button>
             </div>
         </section>
         <!-- Full-window chamber selection -->
@@ -418,6 +369,38 @@
                             <span>Available</span>
                         </div>
                     </button>
+                    <button class="chamber-card" type="button" data-chamber="4" data-level-id="claw-labyrinth" data-preview="">
+                        <div class="chamber-preview">Tutorial chamber</div>
+                        <div class="chamber-card-info">
+                            <h2>05 — Claw Labyrinth</h2>
+                            <p>Guide the claw over and under staggered obstacles.</p>
+                            <span>Available</span>
+                        </div>
+                    </button>
+                    <button class="chamber-card" type="button" data-chamber="5" data-level-id="sarcophagus-lift" data-preview="">
+                        <div class="chamber-preview">Tutorial chamber</div>
+                        <div class="chamber-card-info">
+                            <h2>06 — Sarcophagus Lift</h2>
+                            <p>Lift a heavy sarcophagus in a cradle and set it down gently.</p>
+                            <span>Available</span>
+                        </div>
+                    </button>
+                    <button class="chamber-card" type="button" data-chamber="6" data-level-id="limestone-passages" data-preview="">
+                        <div class="chamber-preview">Limestone maze</div>
+                        <div class="chamber-card-info">
+                            <h2>07 — Limestone Passages</h2>
+                            <p>Carry the artifact through the maze to the landing mat.</p>
+                            <span>Available</span>
+                        </div>
+                    </button>
+                    <button class="chamber-card" type="button" data-chamber="7" data-level-id="pedestal-gallery" data-preview="">
+                        <div class="chamber-preview">Limestone maze</div>
+                        <div class="chamber-card-info">
+                            <h2>08 — Pedestal Gallery</h2>
+                            <p>Find the exit and set the artifact down on the blue pedestal.</p>
+                            <span>Available</span>
+                        </div>
+                    </button>
                     <!-- Phase 5E.6-B2: the advanced chamber is a full-size card.
                          Its dedicated class keeps the four tutorial card handlers unchanged. -->
                     <button id="advanced-chamber-button" class="advanced-hoist-card" type="button"
@@ -426,7 +409,7 @@
                             <span>Advanced physics chamber</span>
                         </div>
                         <div class="chamber-card-info">
-                            <h2>05 — Advanced Hoist</h2>
+                            <h2>Advanced Hoist</h2>
                             <p>Two ropes, rigid-body rotation, physical pedestal contact, and artifact preservation.</p>
                             <span id="advanced-chamber-progress" aria-live="polite">Available</span>
                             <p id="advanced-chamber-detail" class="advanced-chamber-detail">Opens the advanced physics
@@ -477,7 +460,7 @@
          The iframe retains the full independently validated physics engine. -->
     <section id="advanced-game-shell" class="advanced-game-shell" hidden aria-label="Advanced Hoist gameplay">
         <header class="advanced-game-toolbar">
-            <strong>05 — Advanced Hoist</strong>
+            <strong>Advanced Hoist</strong>
             <span id="advanced-game-save-status" role="status" aria-live="polite">Two-rope rigid-body chamber</span>
             <button id="advanced-game-return" type="button">Back to Chamber Select</button>
         </header>

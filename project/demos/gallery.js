@@ -10,7 +10,12 @@ let activeMode='chamber';tagSelector.addEventListener('change',()=>{selectedTag=
 const chapterLabels={1:"Newton's Laws",3:"Momentum and Angular Momentum",4:"Energy",5:"Oscillations",10:"Rigid Body Rotation",16:"Continuum Mechanics"};
 function card(x){
  const a=document.createElement('a');a.href=x.url;a.className='card';
- const visual=document.createElement('div');visual.className='visual';visual.setAttribute('aria-hidden','true');visual.textContent=x.symbol;
+ const visual=document.createElement('div');visual.className='visual';visual.setAttribute('aria-hidden','true');
+ const icon=document.createElement('span');
+ icon.className='visual-icon';
+ icon.textContent=x.symbol;
+ if (!x.symbol?.includes('🏺')) icon.classList.add('visual-icon--firelit');
+ visual.append(icon);
  const details=document.createElement('div');details.className='details';
  const title=document.createElement('strong');title.textContent=x.title;
  const meta=document.createElement('div');meta.className='card-meta';

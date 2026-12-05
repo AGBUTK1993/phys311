@@ -392,5 +392,146 @@
       "Rope Mechanics",
       "Artifacts"
     ]
+  },
+  {
+    "id": "g12-contact",
+    "title": "Wall & Slope Contact",
+    "slug": "g12-contact",
+    "url": "contact-lab/index.html",
+    "symbol": "◢",
+    "description": "Contact normals, wall and slope rebound, and restitution",
+    "chambers": [],
+    "chapter": 3,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Collisions"
+    ]
+  },
+  {
+    "id": "g13-contact",
+    "title": "Multibody Impacts & Resting Contacts",
+    "slug": "g13-contact",
+    "url": "contact-lab/index.html?mode=impact",
+    "symbol": "●",
+    "description": "Momentum transfer between disks and persistent contact under gravity",
+    "chambers": [],
+    "chapter": 3,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Collisions"
+    ]
+  },
+  {
+    "id": "g11-support",
+    "title": "Independent Rope Loads",
+    "slug": "g11-support",
+    "url": "rope-lab/index.html",
+    "symbol": "↕",
+    "description": "Four elastic supports, load sharing, slack ropes and a static failure cascade",
+    "chambers": [],
+    "chapter": 1,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Rope Mechanics",
+      "Friction"
+    ]
+  },
+  {
+    "id": "g14-wrap",
+    "title": "Rope Wrap & Friction",
+    "slug": "g14-wrap",
+    "url": "rope-lab/index.html?mode=wrap",
+    "symbol": "◉",
+    "description": "Wrap angle, capstan tension ratio and the threshold for slip",
+    "chambers": [],
+    "chapter": 1,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Rope Mechanics",
+      "Friction"
+    ]
+  },
+  {
+    "id": "g15-material",
+    "title": "Elastic & Permanent Deformation",
+    "slug": "g15-material",
+    "url": "material-lab/index.html",
+    "symbol": "◇",
+    "description": "Yield, unloading and permanent extension",
+    "chambers": [],
+    "chapter": 4,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Materials",
+      "Energy"
+    ]
+  },
+  {
+    "id": "g16-material",
+    "title": "Fracture & Separation",
+    "slug": "g16-material",
+    "url": "material-lab/index.html?mode=fracture",
+    "symbol": "◇",
+    "description": "Cohesive failure, loss of stiffness and fracture energy",
+    "chambers": [],
+    "chapter": 4,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Materials",
+      "Energy"
+    ]
+  },
+  {
+    "id": "g17-motion",
+    "title": "Shape-Dependent Drag",
+    "slug": "g17-motion",
+    "url": "motion-lab/index.html",
+    "symbol": "↘",
+    "description": "Compare falls with quadratic drag and terminal speed",
+    "chambers": [],
+    "chapter": 1,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Forces",
+      "Energy"
+    ]
+  },
+  {
+    "id": "g18-motion",
+    "title": "Rope Entanglement Around a Peg",
+    "slug": "g18-motion",
+    "url": "motion-lab/index.html?mode=rope",
+    "symbol": "↻",
+    "description": "Guided wrap geometry, slack take-up, tension and unwind",
+    "chambers": [],
+    "chapter": 1,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Rope Mechanics"
+    ]
+  },
+  {
+    "id": "claw-lab",
+    "title": "Claw & Cargo Test",
+    "slug": "claw-cargo",
+    "url": "claw-lab/index.html",
+    "symbol": "◇",
+    "description": "Elastic rope, latch capture, independent cargo release and floor contact",
+    "chambers": [],
+    "chapter": 3,
+    "group": "Advanced Physics",
+    "type": "Advanced",
+    "tags": [
+      "Rope Mechanics",
+      "Artifacts"
+    ]
   }
 ]

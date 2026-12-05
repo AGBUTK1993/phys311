@@ -1,0 +1,181 @@
+@import url("https://fonts.googleapis.com/css2?family=Almendra+SC&display=swap");
+
+:is(#chamber-select, body.physics-laboratory) {
+    --cornice-height: clamp(48px, 6.3vw, 98px);
+    background:
+        url("./assets/cornice-381.svg") center top / auto var(--cornice-height) repeat-x,
+        radial-gradient(ellipse at 50% 6rem, #ffc67b9c, transparent min(62vw, 38rem)),
+        linear-gradient(135deg, #241510a6, #472a1a45 45%, transparent 96%),
+        #dfa06b url("./assets/menu-sandstone.svg") center top / 360px 540px repeat;
+    color: #28170f;
+    color-scheme: light;
+}
+
+#chamber-select .chamber-select-header h1,
+body.physics-laboratory header h1 {
+    margin: 0 0 .25em;
+    padding: .08em 0;
+    color: #3b1c10;
+    font: 400 clamp(2.25rem, 7vw, 4.25rem) / 1.06 "Almendra SC", Georgia, serif;
+    text-align: center;
+    text-wrap: balance;
+}
+
+@supports (background-clip: text) {
+    #chamber-select .chamber-select-header h1,
+    body.physics-laboratory header h1 {
+        background: radial-gradient(ellipse at 50% 135%,
+            #fff0b1 0%, #ff9d3d 22%, #b54616 42%, #382018 70%, #21120f 100%);
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        -webkit-text-stroke: .8px #110a07;
+        paint-order: stroke fill;
+        filter: drop-shadow(0 1px 0 #ffe0ae) drop-shadow(0 2px 3px #ff7c2c92);
+    }
+}
+
+#chamber-select .chamber-select-header p,
+.physics-laboratory header .sub,
+.physics-laboratory main .note {
+    width: fit-content;
+    max-width: 68ch;
+    margin: .5rem auto;
+    padding: .55em .9em;
+    border-radius: 5px;
+    background: #f4d1a7;
+    color: #28170f;
+    opacity: 1;
+}
+
+.physics-laboratory .tabs {
+    justify-content: center;
+}
+
+.physics-laboratory .group {
+    width: fit-content;
+    padding: .35em .65em;
+    border-radius: 5px;
+    background: #f4d1a7;
+    color: #28170f;
+}
+
+.physics-laboratory a[href^="../"]:not(.card) {
+    display: inline-block;
+    padding: .3em .6em;
+    border-radius: 5px;
+    background: #2b211b;
+    color: #ffdf9e;
+}
+
+.physics-laboratory .grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+
+
+/* The centered winged disk breaks the repeating frieze at the top edge. */
+body.physics-laboratory {
+    position: relative;
+    min-height: 100vh;
+}
+
+:is(#chamber-select, body.physics-laboratory)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: clamp(180px, 25vw, 480px);
+    height: var(--cornice-height);
+    background: url("./assets/cornice-379.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+#chamber-select .chamber-select-layout {
+    padding-top: calc(var(--cornice-height) + 12px);
+}
+
+body.physics-laboratory > header {
+    padding-top: calc(var(--cornice-height) + 16px);
+}
+
+/* Text sits on warm stone with a recessed edge and a carved-letter highlight. */
+#chamber-select .chamber-card-info,
+#chamber-select .chamber-select-header p,
+.physics-laboratory :is(.details, .group, .sub, .note) {
+    background: linear-gradient(140deg, #ae713f, #e9b77f 27%, #f2c890 77%, #dba36a);
+    color: #362013;
+    border: 1px solid #8d5936;
+    box-shadow: inset 2px 2px 4px #63371966, inset -1px -1px #ffe3aebf;
+    text-shadow: 0 1px #ffe1ab80;
+}
+
+#chamber-select .chamber-card-info {
+    flex: 1;
+    width: 100%;
+}
+
+#chamber-select .chamber-card-info :is(h2, span),
+.physics-laboratory .details :is(strong, p, small, .category-tag, .topic-tag) {
+    color: #362013;
+}
+
+.physics-laboratory .details :is(.category-tag, .topic-tag) {
+    border-color: #9c663c;
+    background: #f3cc9999;
+}
+
+/* Tighten the transition from the lab controls to the experiment groups. */
+.physics-laboratory > header { padding-bottom: 0; }
+.physics-laboratory > main { padding-top: 0; }
+.physics-laboratory .tabs { margin-bottom: .4rem; }
+.physics-laboratory #gallery > .group:first-child { margin-top: .65rem; }
+
+.physics-laboratory .card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #835637;
+    background: #e9b77f;
+}
+
+.physics-laboratory .card .details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    border: 0;
+}
+
+.physics-laboratory .card .details small { margin-top: auto; }
+
+.physics-laboratory .visual-icon {
+    display: inline-block;
+    line-height: 1;
+}
+
+.physics-laboratory .visual-icon--firelit {
+    color: #ffc887;
+    filter: drop-shadow(0 0 5px #ff9b48aa);
+}
+
+@supports (background-clip: text) {
+    .physics-laboratory .visual-icon--firelit {
+        background: linear-gradient(to top, #fff0b1, #ffad61 35%, #d58749 67%, #ad6a3a);
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        -webkit-text-stroke: .55px #2b140e;
+        paint-order: stroke fill;
+    }
+}
+
+
+/* One lighting pass spans the side ornament and center relief together. */
+:is(#chamber-select, body.physics-laboratory)::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--cornice-height);
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(90deg,
+        #281811b5, #3d26195e 24%, transparent 49% 51%, #3d26195e 76%, #281811b5);
+}

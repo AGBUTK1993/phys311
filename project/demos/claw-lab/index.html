@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claw & Cargo Test</title>
+<link rel="stylesheet" href="../ceiling.css"><script type="module" src="../ceiling.js"></script>
+<style>
+body{margin:1rem auto;color:#ffebca;font:1rem/1.45 system-ui}main{margin:auto;padding:1rem}a,output{color:#ffca79}h1,h2{font-family:Georgia,serif}
+section,aside{padding:1rem;background:#352820;border:1px solid #b48657;border-radius:.55rem}
+canvas{display:block;width:100%;height:auto;border-radius:.4rem;background:#173039}
+label{display:flex;align-items:center;gap:.6rem;margin:.5rem 0}input{accent-color:#ffca79;width:min(11rem,35vw)}
+button{padding:.35rem .65rem;background:#1e515b;color:inherit;border:1px solid #aa815c;border-radius:.35rem;font:inherit}
+details{margin:.5rem 0}output{font-variant-numeric:tabular-nums}
+</style>
+<main>
+<a href="../index.html">← Physics Laboratory</a>
+<h1>Claw &amp; Cargo Test</h1>
+<div class="lab-workbench">
+<section>
+<label>Trolley position <input id="trolley" type="range" min=".5" max="5.5" step=".01" value="1.7"> <output id="trolley-value"></output></label>
+<label>Rope payout <input id="length" type="range" min=".85" max="3.2" step=".01" value="1.5"> <output id="length-value"></output></label>
+<button id="latch" type="button">Close claw</button> <button id="reset" type="button">Reset</button>
+<p id="status" role="status">Move the claw to the cargo eye.</p>
+<canvas id="scene" width="720" height="460" aria-label="Trolley, rope, claw and separate cargo"></canvas>
+</section>
+<aside id="equations"><h2>Live forces</h2>
+<p>Rope tension <output id="tension"></output></p>
+<p>Distance from cargo eye <output id="distance"></output></p>
+<details><summary>Concept</summary><p>The rope pulls only when stretched. Latching joins the cargo and hook at a shared linear velocity. Releasing removes that link and lets the cargo fall independently.</p></details>
+<p>Try trolley <strong>2.60 m</strong> and payout <strong>2.97 m</strong>. Let the hook settle, close the claw, then shorten the rope. You can release over the floor or while the cargo is moving.</p>
+<p>This test uses a single elastic rope, a rigid latch with no cargo rotation, and a flat floor.</p>
+</aside></div>
+<script type="module" src="./lab.js"></script>
+</main></html>

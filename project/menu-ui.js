@@ -6,7 +6,10 @@
     const overlayRoot = document.getElementById("ui-overlay-root");
     const splashScreen = document.getElementById("splash-screen");
     const mainMenu = document.getElementById("main-menu");
+    const miniGames = document.getElementById("mini-games");
+    const miniGamesButton = document.getElementById("mini-games-button");
     const playButton = document.getElementById("play-button");
+    const sceneSelect = document.getElementById("sceneSelect");
 
     const levelSelectButton =
         document.getElementById("level-select-button");
@@ -16,6 +19,67 @@
 
     const chamberBackButton =
         document.getElementById("chamber-back-button");
+
+    function initializeChamberPagination() {
+        const grid = chamberSelect.querySelector(".chamber-grid");
+        const footer = chamberSelect.querySelector(".chamber-select-footer");
+        const cards = [...grid.children].filter(card =>
+            card.matches(".chamber-card, .advanced-hoist-card")
+        );
+        const roomy = window.matchMedia("(min-width: 640px) and (min-height: 610px)");
+        const medium = window.matchMedia("(min-width: 560px), (min-height: 580px)");
+        const pager = document.createElement("nav");
+        pager.className = "chamber-pagination";
+        pager.setAttribute("aria-label", "Chamber pages");
+
+        const previous = document.createElement("button");
+        const next = document.createElement("button");
+        const status = document.createElement("span");
+        status.setAttribute("role", "status");
+        for (const button of [previous, next]) {
+            button.type = "button";
+            button.className = "menu-button";
+        }
+        previous.textContent = "← Previous";
+        next.textContent = "Next →";
+        pager.append(previous, status, next);
+        footer.before(pager);
+
+        let page = 0;
+        let pageSize = 0;
+        function render() {
+            const newSize = roomy.matches ? 4 : medium.matches ? 2 : 1;
+            if (pageSize && newSize !== pageSize) {
+                const focusedIndex = cards.indexOf(document.activeElement);
+                page = Math.floor((focusedIndex < 0 ? page * pageSize : focusedIndex) / newSize);
+            }
+            pageSize = newSize;
+            const count = Math.max(1, Math.ceil(cards.length / pageSize));
+            page = Math.min(page, count - 1);
+            cards.forEach((card, index) => {
+                card.hidden = Math.floor(index / pageSize) !== page;
+            });
+            status.textContent = `Page ${page + 1} of ${count}`;
+            previous.disabled = page === 0;
+            next.disabled = page === count - 1;
+            pager.hidden = count <= 1;
+        }
+        function navigate(delta) {
+            page += delta;
+            render();
+            if (document.activeElement.disabled) {
+                (delta > 0 ? previous : next).focus({ preventScroll: true });
+            }
+        }
+        previous.addEventListener("click", () => navigate(-1));
+        next.addEventListener("click", () => navigate(1));
+        roomy.addEventListener("change", render);
+        medium.addEventListener("change", render);
+        chamberSelect.classList.add("chamber-paged");
+        render();
+    }
+
+    initializeChamberPagination();
 
     // Preview images are optional until the chambers are finalized.
     function initializeChamberPreviews() {
@@ -55,7 +119,7 @@
 
     // Display one screen while hiding the other.
     function showScreen(screenToShow) {
-        [splashScreen, mainMenu, chamberSelect].forEach((screen) => {
+        [splashScreen, mainMenu, miniGames, chamberSelect].forEach((screen) => {
             screen.classList.remove("active");
         });
 
@@ -68,6 +132,7 @@
 
         hasLeftSplash = true;
         showScreen(mainMenu);
+        playButton.focus({ preventScroll: true });
     }
 
     // Hide the menu overlay and reveal the existing game.
@@ -104,6 +169,9 @@
             return;
         }
 
+        // Let the existing settings dialog handle its own keyboard controls.
+        if (document.getElementById("gameMenu").open) return;
+
         // Prevent the underlying game from receiving this key.
         event.stopImmediatePropagation();
 
@@ -116,6 +184,14 @@
         if (!hasLeftSplash) {
             event.preventDefault();
             leaveSplash();
+            return;
+        }
+
+        if (miniGames.classList.contains("active")) {
+            if (event.key === "Escape") {
+                event.preventDefault();
+                document.getElementById("mini-games-back").click();
+            }
             return;
         }
 
@@ -134,6 +210,9 @@
             return;
         }
 
+        // The focused menu control keeps its native keyboard behavior.
+        if (mainMenu.contains(document.activeElement)) return;
+
         // Enter or Space starts gameplay from the main menu.
         if (
             mainMenu.classList.contains("active") &&
@@ -141,7 +220,7 @@
             !event.repeat
         ) {
             event.preventDefault();
-            startGame();
+            playBurialShaft();
         }
     }, { capture: true });
 
@@ -153,7 +232,7 @@
         showScreen(chamberSelect);
 
         // Give keyboard focus to the first chamber card.
-        const firstCard = chamberSelect.querySelector(".chamber-card");
+        const firstCard = chamberSelect.querySelector(".chamber-grid > button:not([hidden]):not(:disabled)");
 
         if (firstCard) {
             firstCard.focus({ preventScroll: true });
@@ -174,7 +253,7 @@
     // retains successful chamber IDs across page navigation and reloads.
     const ORIGINAL_PROGRESS_KEY = "burial-shaft:tutorial-completions:v1";
     const validOriginalIds = new Set([
-        "first-delivery", "return-passage", "steady-hands", "upper-gallery"
+        "first-delivery", "return-passage", "steady-hands", "upper-gallery", "claw-labyrinth", "sarcophagus-lift", "limestone-passages", "pedestal-gallery"
     ]);
     function readOriginalCompletions() {
         try {
@@ -289,6 +368,49 @@
         playButton.focus({ preventScroll: true });
     });
 
+    const settingsDialog = document.getElementById("gameMenu");
+    const settingsButton = document.getElementById("main-settings-button");
+
+    settingsButton.addEventListener("click", () => {
+        settingsDialog.classList.add("from-main-menu");
+        document.getElementById("menuPhysicsTools").open = false;
+        document.getElementById("menuSettings").open = true;
+        document.getElementById("menuButton").click();
+    });
+
+    settingsDialog.addEventListener("close", () => {
+        if (settingsDialog.classList.contains("from-main-menu")) {
+            settingsDialog.classList.remove("from-main-menu");
+            if (mainMenu.classList.contains("active")) {
+                settingsButton.focus({ preventScroll: true });
+            }
+        }
+    });
+
+    document.getElementById("main-project-page-button").addEventListener("click", () => {
+        overlayRoot.classList.add("ui-hidden");
+        document.getElementById("menuProjectPage").click();
+        document.querySelector("header h1, main h1")?.scrollIntoView();
+    });
+
+    miniGamesButton.addEventListener("click", () => {
+        showScreen(miniGames);
+        miniGames.querySelector("[data-menu-scene]").focus({ preventScroll: true });
+    });
+
+    document.getElementById("mini-games-back").addEventListener("click", () => {
+        showScreen(mainMenu);
+        miniGamesButton.focus({ preventScroll: true });
+    });
+
+    miniGames.querySelectorAll("[data-menu-scene]").forEach((button) => {
+        button.addEventListener("click", () => {
+            sceneSelect.value = button.dataset.menuScene;
+            sceneSelect.dispatchEvent(new Event("change", { bubbles: true }));
+            startGame();
+        });
+    });
+
     // Open the chamber-selection screen.
     levelSelectButton.addEventListener("click", () => {
         showScreen(chamberSelect);
@@ -374,5 +496,13 @@
     }
 
     // Start gameplay when Play is clicked.
-    playButton.addEventListener("click", startGame);
+    function playBurialShaft() {
+        if (sceneSelect.value !== "suspension") {
+            sceneSelect.value = "suspension";
+            sceneSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        startGame();
+    }
+
+    playButton.addEventListener("click", playBurialShaft);
 })();

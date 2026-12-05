@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+ <defs><g id="edge">
+ <path fill="#59412c" d="M0 0h72v24H0z"/>
+ <path fill="#9d744c" d="M0 0h72v4H0z"/>
+ <path fill="#173e43" d="M0 5h72v13H0z"/>
+ <path fill="#ce9c58" d="M24 18h24v2H24z"/>
+ <path fill="#ddb369" d="M0 21h72v2H0z"/>
+ <path fill="#9c5746" stroke="#d19c60" stroke-width=".8" d="M28 7q3 3 3 8q-3 3-6 0q0-5 3-8zm8 0q3 3 3 8q-3 3-6 0q0-5 3-8zm8 0q3 3 3 8q-3 3-6 0q0-5 3-8z"/>
+ </g><g id="corner"><path fill="#60442e" d="M0 0h24v24z"/><path fill="#3c3027" d="M0 0v24h24z"/><path stroke="#d7a663" d="M1 1l22 22"/></g></defs>
+ <use href="#edge"/><use href="#edge" transform="rotate(90 36 36)"/><use href="#edge" transform="rotate(180 36 36)"/><use href="#edge" transform="rotate(270 36 36)"/>
+ <use href="#corner"/><use href="#corner" transform="rotate(90 36 36)"/><use href="#corner" transform="rotate(180 36 36)"/><use href="#corner" transform="rotate(270 36 36)"/>
+</svg>

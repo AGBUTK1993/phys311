@@ -1,0 +1,97 @@
+html.lab-ceiling body {
+    min-height: 100vh;
+    background: url("./sandstone-courses.svg") repeat,
+        radial-gradient(ellipse at 50% 42%, #86664a, #473223 78%);
+    background-attachment: fixed;
+}
+html.lab-ceiling[data-lab-theme="stars"] body {
+    background: url("./painted-stars.svg") repeat,
+        radial-gradient(ellipse at 50% 42%, #174e78 0%, #225a96 47%, #387daf 100%);
+    background-attachment: fixed;
+}
+html.lab-ceiling[data-lab-theme="stars"] body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    border: solid transparent;
+    border-width: clamp(10px, 2.1vw, 28px);
+    border-image: url("./ceiling-cornice.svg") 24 round;
+    box-shadow: inset 0 0 30px #120d247a;
+    pointer-events: none;
+    z-index: 3;
+}
+html.lab-ceiling[data-lab-theme="stars"] main {
+    box-sizing: border-box;
+    width: calc(100% - clamp(32px, 7vw, 88px));
+    margin-inline: auto;
+    padding-block: clamp(14px, 2.4vw, 34px);
+}
+.dialog::backdrop { background: #100d0cbb; }
+.lab-theme {
+    display: flex; justify-content: flex-end; margin: 0 0 .45rem;
+    font: inherit;
+}
+.lab-theme button {
+    color: #ffe5b4; background: #35271f; border: 1px solid #ac8050;
+    border-radius: .35rem; padding: .35rem .65rem; font: inherit; cursor: pointer;
+}
+.lab-ceiling main { max-width: 1150px; }
+.lab-ceiling .lab-workbench {
+    display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(16rem, 1fr);
+    align-items: start; gap: 1rem; margin-block: 1rem;
+}
+.lab-ceiling .lab-workbench > * { min-width: 0; }
+.lab-ceiling .lab-workbench > .panel { margin: 0; }
+.lab-ceiling .lab-workbench .lab-formulas,
+.lab-ceiling .lab-workbench .eq-grid,
+.lab-ceiling .lab-workbench .eqs { grid-template-columns: minmax(0, 1fr); }
+.lab-ceiling .lab-graph-below { margin-block: 1rem; }
+.lab-ceiling .lab-graph-below canvas { width: 100%; display: block; }
+.lab-ceiling .eqd-vars { display: grid; grid-template-columns: minmax(0, 1fr); }
+.lab-ceiling .eqd-var { min-width: 0; }
+.lab-ceiling .equations { overflow-wrap: anywhere; }
+@media(max-width: 760px) {
+    .lab-ceiling .lab-workbench { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Opaque writing surfaces keep the ceiling pattern outside the text. */
+.lab-ceiling :is(.lab-heading-panel, .lab-workbench > section, .lab-workbench > aside,
+    .lab-workbench > .equations, .lab-workbench > .lab-equations, .lab-workbench + .layout,
+    .lab-graph-below) {
+    box-sizing: border-box;
+    color: #f8e7c8;
+    background: #123139;
+    border: 1px solid #547771;
+    border-radius: .65rem;
+    padding: clamp(.75rem, 2vw, 1.2rem);
+}
+.lab-ceiling .lab-heading-panel > :first-child { margin-top: 0; }
+.lab-ceiling .lab-heading-panel > :last-child { margin-bottom: 0; }
+.lab-ceiling .lab-workbench :is(.eq-grid, .eqs, .lab-formulas) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .65rem;
+}
+.lab-ceiling .lab-workbench :is(.eq, .lab-eq, .formula-card, .eq-shared-values) {
+    box-sizing: border-box;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    padding: .65rem .75rem;
+    border: 1px solid #47645e;
+    border-radius: .45rem;
+    background: #0b252d;
+    color: #f8e7c8;
+    text-align: start;
+}
+.lab-ceiling .lab-workbench .eq > math,
+.lab-ceiling .lab-workbench .lab-eq math[display="block"] {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-block: .35rem .5rem;
+    line-height: 1.6;
+}
+.lab-ceiling :is(.eqd-vars, .eqd-var) { min-width: 0; }
+.lab-ceiling .eqd-var :is(input, output) { max-width: 100%; }
+.lab-ceiling .lab-workbench .eqd-switch { flex-wrap: wrap; }

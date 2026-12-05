@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rope Mechanics Lab</title>
+<link rel="stylesheet" href="../live-equations.css">
+<style>
+body{margin:1.5rem auto;padding:0 1rem;max-width:68rem;background:#2d241e;color:#fae4c5;font:1rem/1.45 system-ui}
+a,output{color:#ffcc7b}h1,h2{font-family:Georgia,serif}h1{margin:.4em 0}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(16rem,1fr);gap:1rem}
+section,aside{background:#3c2e23;border:1px solid #98704a;border-radius:.5rem;padding:1rem}
+fieldset{border:0;padding:0;margin:0 0 1rem}legend{font-weight:bold;margin-bottom:.5rem}
+label{display:flex;gap:.55rem;align-items:center;margin:.35rem 0}
+button{font:inherit;color:inherit;background:#1d5059;border:1px solid #a68050;border-radius:.35rem;padding:.3em .65em;margin:.2em}
+input{accent-color:#ffd17d;max-width:8rem}svg{width:100%;display:block;background:linear-gradient(#ffffff14 1px, transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px),#173039;background-size:28px 28px;border-radius:.5rem}svg text{font:16px system-ui;fill:#fae4c5}
+.eq{padding:.55rem .7rem;margin:.45rem 0;background:#291f19;border-left:2px solid #c89a5b}.eq small{display:block;color:#e7c499}.eq div{font:1.13rem Georgia,serif;color:#ffd994;margin:.25rem 0}.eq output{font-variant-numeric:tabular-nums}table{width:100%;text-align:left}td,th{padding:.25rem}p{margin:.6rem 0}
+[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="../ceiling.css"><script type="module" src="../ceiling.js"></script>
+<main>
+<a href="../index.html">← Physics Laboratory</a>
+<h1 id="title">Rope Mechanics Lab</h1>
+<p id="loading" role="status">Loading model…</p>
+<div class="layout" id="lab" hidden>
+<section>
+<fieldset id="support-controls"><legend>Four-rope hoist</legend>
+<label>Load mass <input id="mass" type="range" min="15" max="70" value="40"><output id="mass-value"></output></label>
+<label>Center of mass <input id="center" type="range" min="-1.4" max="1.4" step=".05" value=".65"><output id="center-value"></output></label>
+<label>Break capacity per rope <input id="capacity" type="range" min="60" max="350" value="160"><output id="capacity-value"></output></label>
+<div id="cuts"></div>
+<button id="failure" type="button">Apply overloads</button><button id="reset" type="button">Restore ropes</button>
+</fieldset>
+<fieldset id="wrap-controls" hidden><legend>Rope on a fixed drum</legend>
+<label>Holding tension <input id="hold" type="range" min="10" max="150" value="50"><output id="hold-value"></output></label>
+<label>Pulling tension <input id="pull" type="range" min="10" max="400" value="120"><output id="pull-value"></output></label>
+<label>Static friction coefficient <input id="mu" type="range" min="0" max=".7" step=".01" value=".25"><output id="mu-value"></output></label>
+<label>Wrap angle <input id="angle" type="range" min="20" max="350" value="180"><output id="angle-value"></output></label>
+</fieldset>
+<svg id="diagram" viewBox="0 0 640 290" role="img" aria-label="Rope mechanics diagram"></svg>
+</section>
+<aside>
+<h2>Interactive equations</h2>
+<div id="equations"></div>
+<div id="results"></div>
+<p id="status" role="status"></p>
+<p id="scope"></p>
+</aside>
+</div>
+</main>
+<script type="module">
+import('./lab.js').catch(error => {
+    document.getElementById('loading').textContent = 'The rope lab could not start. Keep index.html, lab.js, and physics.js together.';
+    console.error(error);
+});
+</script>
+</html>

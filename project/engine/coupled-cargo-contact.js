@@ -8,7 +8,7 @@
  */
 const finite = v => Number.isFinite(v);
 function sign(v) { return v>0?1:v<0?-1:0; }
-export function stepCoupledCargo(board,cargo,dt,{gravity=9.81}={}) {
+export function stepCoupledCargo(board,cargo,dt,{gravity=9.81, rightEdgeJar=null, onRightEdge=null}={}) {
  if(!finite(dt)||dt<=0||dt>.02)throw Error('Invalid cargo coupling timestep');
  const th=board.angle, co=Math.cos(th), si=Math.sin(th);
  const tx=co,ty=si,nx=-si,ny=co;
@@ -44,10 +44,14 @@ export function stepCoupledCargo(board,cargo,dt,{gravity=9.81}={}) {
   }
   // The contact force acts on cargo as N*n + friction*t; board gets -force.
   const fx=-(N*nx+friction*tx),fy=-(N*ny+friction*ty);
-  const point=board.localPointToWorld({x:Math.max(-edge,Math.min(edge,x)),y});
+  const rightSupport = jar === rightEdgeJar ? cargo.length / 2 : edge;
+  const point=board.localPointToWorld({x:Math.max(-edge,Math.min(rightSupport,x)),y});
   board.applyForceAtPoint({x:fx,y:fy},point);
   results.push({name:jar.name,normal:N,friction,boardFx:fx,boardFy:fy,x:jar.x,v:jar.v,mode:jar.mode});
-  if(Math.abs(jar.x)>edge+1e-9){jar.fallen=true;jar.mode='fallen';cargo.events.push({type:'edge-loss',jar:jar.name,time:cargo.time+dt,x:jar.x});}
+  // The opted-in right jar can travel to the corner before changing model.
+  if (jar === rightEdgeJar && jar.x >= cargo.length / 2 && jar.v > 0) {
+   onRightEdge(jar);
+  } else if ((jar !== rightEdgeJar || jar.x < 0) && Math.abs(jar.x)>edge+1e-9){jar.fallen=true;jar.mode='fallen';cargo.events.push({type:'edge-loss',jar:jar.name,time:cargo.time+dt,x:jar.x});}
  }
  cargo.angle=board.angle;cargo.time+=dt;
  return results;

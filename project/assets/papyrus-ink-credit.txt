@@ -1,0 +1,4 @@
+Plate II, Georg Ebers, Papyros Ebers (1875), Wellcome Collection L0019756.
+Source: https://commons.wikimedia.org/wiki/File:Plate_from_%22Papyros_Ebers%22_(1875),_Georg_Ebers_Wellcome_L0019756.jpg
+License: Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Adaptation: cropped, threshold-traced into SVG paths, and applied a red accent to selected ink.

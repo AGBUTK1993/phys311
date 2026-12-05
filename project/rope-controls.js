@@ -119,6 +119,8 @@ export function createRopeControls({
         if (world !== previousWorld) {
             previousWorld = world;
             strength.value = String(world.breakStrength);
+            slider.min = String(world.minLength ?? .8);
+            slider.max = String(world.maxLength ?? 4.5);
         }
 
         slider.value = String(world.lengthTarget);

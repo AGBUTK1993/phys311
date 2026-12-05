@@ -5,6 +5,9 @@ export class Renderer {
         this.canvas = canvas;
         this.ctx = canvas.getContext("2d");
         this.camera = camera;
+        this.backdropCache = null;
+        this.maatLintel = new Image();
+        this.maatLintel.src = new URL("../assets/nefertari-maat-lintel.svg", import.meta.url).href;
 
         // Drawing history belongs to the renderer, not the physics engine.
         this.showTrails = false;
@@ -63,8 +66,37 @@ export class Renderer {
         this.lastTrailTime = world.time;
     }
 
-    drawChamberBackdrop(stoneBounds = null) {
+    drawCachedChamberBackdrop() {
+        const { width, height, logicalWidth, logicalHeight, chamberTopY, groundBandY } = this.canvas;
+        const bandHeight = chamberTopY || 92;
+        const lintelReady = this.maatLintel.complete === true && this.maatLintel.naturalWidth > 0;
+        const key = [width, height, logicalWidth, logicalHeight, bandHeight, groundBandY, lintelReady].join(":");
+        if (!this.backdropCache) {
+            const layer = document.createElement("canvas");
+            const context = layer.getContext("2d");
+            if (!context) {
+                this.drawChamberBackdrop(null, this.ctx, bandHeight);
+                return;
+            }
+            this.backdropCache = { layer, context, key: "" };
+        }
+        const cache = this.backdropCache;
+        if (cache.key !== key) {
+            if (cache.layer.width !== width) cache.layer.width = width;
+            if (cache.layer.height !== height) cache.layer.height = height;
+            cache.context.setTransform(width / logicalWidth, 0, 0, height / logicalHeight, 0, 0);
+            this.drawChamberBackdrop(null, cache.context, bandHeight);
+            cache.key = key;
+        }
         const ctx = this.ctx;
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(cache.layer, 0, 0);
+        ctx.restore();
+        this.chamberBannerHeight = bandHeight;
+    }
+
+    drawChamberBackdrop(stoneBounds = null, ctx = this.ctx, cachedBandHeight) {
         const w = this.canvas.logicalWidth;
         const h = this.canvas.logicalHeight;
 
@@ -103,68 +135,30 @@ export class Renderer {
         ctx.strokeStyle = "rgba(92, 67, 37, 0.16)";
         ctx.lineWidth = 2;
 
-        const camera = this.camera;
-        const topLeft = camera.toWorld({ x: 0, y: 0 });
-        const bottomRight = camera.toWorld({ x: w, y: h });
-        const brickWidth = 2;
-        const brickHeight = 1;
-
-        for (
-            let row = Math.floor(bottomRight.y / brickHeight);
-            row <= Math.ceil(topLeft.y / brickHeight);
-            row++
-        ) {
+        const brickHeight = Math.max(32, Math.min(82, h / 11.5));
+        const brickWidth = 2 * brickHeight;
+        ctx.beginPath();
+        for (let row = 0; row * brickHeight < h; row++) {
             const y = row * brickHeight;
-            const screenY = camera.toScreen({ x: 0, y }).y;
-            const nextY = camera.toScreen({
-                x: 0,
-                y: y + brickHeight,
-            }).y;
-
-            ctx.beginPath();
-            ctx.moveTo(0, screenY);
-            ctx.lineTo(w, screenY);
-
-            const offset = (Math.abs(row) % 2) * brickWidth / 2;
-            const first = Math.floor(
-                (topLeft.x - offset) / brickWidth
-            );
-            const last = Math.ceil(
-                (bottomRight.x - offset) / brickWidth
-            );
-
-            for (let col = first; col <= last; col++) {
-                const x = col * brickWidth + offset;
-                const screenX = camera.toScreen({ x, y }).x;
-                ctx.moveTo(screenX, screenY);
-                ctx.lineTo(screenX, nextY);
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            for (let x = (row % 2) * brickWidth / 2; x < w; x += brickWidth) {
+                ctx.moveTo(x, y);
+                ctx.lineTo(x, y + brickHeight);
             }
-
-            ctx.stroke();
         }
+        ctx.stroke();
 
         ctx.restore(); // End the sandstone clipping region.
 
-        // Match the HTML toolbar's reserved screen space.
-        const banner = this.canvas.closest(".game-area")
-            ?.querySelector(".game-banner-size");
-
-        const bannerPixels =
-            banner?.getBoundingClientRect().height || 0;
-
-        const screenScale =
-            h / this.canvas.getBoundingClientRect().height;
-
-        const bandHeight = bannerPixels
-            ? bannerPixels * screenScale
-            : 92;
-
-        const headerTop = bannerPixels
-            ? parseFloat(getComputedStyle(banner).paddingTop)
-            : 0;
-
-        const narrow = this.canvas.closest(".game-area")
-            ?.classList.contains("compact-game");
+        // The story camera already measures the banner in logical coordinates.
+        let bandHeight = cachedBandHeight;
+        if (bandHeight === undefined) {
+            const banner = this.canvas.closest(".game-area")?.querySelector(".game-banner-size");
+            const bannerPixels = banner?.getBoundingClientRect().height || 0;
+            bandHeight = bannerPixels ? bannerPixels * (h / this.canvas.getBoundingClientRect().height) : 92;
+        }
+        this.chamberBannerHeight = bandHeight;
 
         // Decorative painted bands.
         ctx.fillStyle = "#294d50";
@@ -173,47 +167,70 @@ export class Renderer {
 
         ctx.fillStyle = "#c49a50";
         ctx.fillRect(0, bandHeight - 2, w, 4);
-        ctx.fillRect(0, h - 27, w, 3);
-
-        // Stylized winged solar motif, not a written inscription.
-        ctx.save();
-        ctx.translate(
-            w / 2,
-            bannerPixels
-                ? (headerTop + (narrow ? 100 : 28)) * screenScale
-                : 45
-        );
-
-        if (bannerPixels) {
-            ctx.scale(0.45 * screenScale, 0.45 * screenScale);
-        }
-        ctx.strokeStyle = "#d6b56e";
-        ctx.lineWidth = 3;
-
-        for (const side of [-1, 1]) {
-            for (let feather = 0; feather < 6; feather++) {
-                ctx.beginPath();
-                ctx.moveTo(side * 23, 0);
-                ctx.lineTo(
-                    side * (65 + feather * 15),
-                    -15 + feather * 6
-                );
-                ctx.stroke();
+        const floorTop = Math.max(bandHeight + 24, Math.min(h - 23, this.canvas.groundBandY ?? h - 24));
+        const ground = ctx.createLinearGradient(0, floorTop, 0, h);
+        ground.addColorStop(0, "#625a52");
+        ground.addColorStop(1, "#3c3735");
+        ctx.fillStyle = ground;
+        ctx.fillRect(0, floorTop, w, h - floorTop);
+        ctx.strokeStyle = "#292624";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let row = 0, y = floorTop + 27; y < h; row++, y += 30) {
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            for (let x = row % 2 ? 42 : 0; x < w; x += 84) {
+                ctx.moveTo(x, y);
+                ctx.lineTo(x, Math.min(h, y + 30));
             }
         }
+        ctx.stroke();
 
-        ctx.fillStyle = "#d6b56e";
-        ctx.beginPath();
-        ctx.arc(0, 0, 20, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = "#173f69";
+        ctx.fillRect(0, floorTop, w, 17);
+        ctx.fillStyle = "#e8b74e";
+        for (let x = 0; x < w; x += 37) ctx.fillRect(x, floorTop + 2, 17, 13);
+        ctx.fillRect(0, floorTop - 2, w, 2);
+        ctx.fillRect(0, floorTop + 15, w, 2);
 
-        ctx.fillStyle = "#a95132";
-        ctx.beginPath();
-        ctx.arc(0, 0, 13, 0, Math.PI * 2);
-        ctx.fill();
+        this.drawPaintedCornice(ctx, w, bandHeight);
         ctx.restore();
+    }
 
-        ctx.restore();
+    drawPaintedCornice(ctx, width, bottom) {
+        const height = Math.min(44, bottom * .55);
+        const top = bottom - height;
+        ctx.fillStyle = "#8a5238";
+        ctx.fillRect(0, top, width, height);
+        ctx.fillStyle = "#bf865a";
+        ctx.fillRect(0, top + 1, width, 4);
+        ctx.fillStyle = "#463e2b";
+        ctx.fillRect(0, bottom - 5, width, 5);
+        ctx.strokeStyle = "#d5ba87";
+        ctx.lineWidth = 1.4;
+        for (let x = 10; x < width + 20; x += height * .58) {
+            const base = bottom - 6;
+            ctx.fillStyle = "#4b6458";
+            ctx.beginPath();
+            ctx.moveTo(x - 8, base);
+            ctx.bezierCurveTo(x - 7, base - height * .50, x - 7, top + 13, x, top + 6);
+            ctx.bezierCurveTo(x + 8, top + 15, x + 6, base - height * .35, x + 8, base);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#627567";
+            ctx.beginPath();
+            ctx.ellipse(x, base - height * .23, 6.8, height * .125, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+        }
+        if (this.maatLintel.complete && this.maatLintel.naturalWidth > 0) {
+            const plaqueWidth = Math.min(width * .36, bottom * 3.6, 370);
+            const plaqueHeight = plaqueWidth * 262 / 850;
+            const y = Math.max(0, (bottom - plaqueHeight) / 2);
+            ctx.drawImage(this.maatLintel, (width - plaqueWidth) / 2, y, plaqueWidth,
+                Math.min(plaqueHeight, bottom));
+        }
     }
 
     drawArtifact(body) {
@@ -315,15 +332,8 @@ export class Renderer {
         const camera = this.camera;
 
         // Rail endpoints match the support slider's travel range.
-        const left = camera.toScreen({
-            x: -3,
-            y: world.anchor.pos.y,
-        });
-
-        const right = camera.toScreen({
-            x: 3,
-            y: world.anchor.pos.y,
-        });
+        const left = { x: 0 };
+        const right = { x: this.canvas.logicalWidth };
 
         const support = camera.toScreen(world.anchor.pos);
         const target = camera.toScreen({
@@ -341,22 +351,15 @@ export class Renderer {
             ctx.strokeStyle = "#526467";
             ctx.lineWidth = 0.12 * unit;
 
-            for (const x of [-3.3, 3.3]) {
-                const top = camera.toScreen({
-                    x,
-                    y: world.supportHeightMax + 0.5,
-                });
-
-                const bottom = camera.toScreen({
-                    x,
-                    y: world.supportHeightMin,
-                });
-
-                ctx.beginPath();
-                ctx.moveTo(top.x, top.y);
-                ctx.lineTo(bottom.x, bottom.y);
-                ctx.stroke();
+            const inset = Math.min(48, right.x * 0.026);
+            const top = Math.min(railY, this.chamberBannerHeight ?? 0);
+            const bottom = Math.max(top, railY + 0.28 * unit);
+            ctx.beginPath();
+            for (const x of [inset, right.x - inset]) {
+                ctx.moveTo(x, top);
+                ctx.lineTo(x, bottom);
             }
+            ctx.stroke();
         }
 
         // Modern recovery equipment against the chamber backdrop.
@@ -397,6 +400,42 @@ export class Renderer {
             ctx.fill();
         }
 
+        if (world.claw?.sarcophagus) {
+            const spacing = world.claw.lineSpacing * unit;
+            const leftDrum = support.x - spacing;
+            const rightDrum = support.x + spacing;
+            const halfHeight = .17 * unit;
+            ctx.fillStyle = "#633b26";
+            ctx.fillRect(leftDrum, railY - halfHeight, 2 * spacing, 2 * halfHeight);
+            ctx.strokeStyle = "#c79559";
+            ctx.lineWidth = .06 * unit;
+            ctx.beginPath();
+            ctx.moveTo(leftDrum, railY - halfHeight);
+            ctx.lineTo(rightDrum, railY - halfHeight);
+            ctx.moveTo(leftDrum, railY + halfHeight);
+            ctx.lineTo(rightDrum, railY + halfHeight);
+            for (const x of [leftDrum, support.x]) {
+                ctx.moveTo(x, railY - halfHeight);
+                ctx.lineTo(x + spacing, railY + halfHeight);
+                ctx.moveTo(x, railY + halfHeight);
+                ctx.lineTo(x + spacing, railY - halfHeight);
+            }
+            ctx.stroke();
+            for (const x of [leftDrum, rightDrum]) {
+                ctx.fillStyle = "#bd9148";
+                ctx.fillRect(x - .23 * unit, railY - .17 * unit, .46 * unit, .34 * unit);
+                this.drawWinchDrum(x, railY, unit, world.length);
+                ctx.strokeStyle = "#493b27";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x, railY + halfHeight);
+                ctx.lineTo(x, support.y);
+                ctx.stroke();
+            }
+            ctx.restore();
+            return;
+        }
+
         // Carriage follows the actual support, not the target.
         ctx.fillStyle = "#bd9148";
         ctx.strokeStyle = "#493b27";
@@ -416,6 +455,11 @@ export class Renderer {
             0.32 * unit
         );
 
+        // Render rotation from actual payout, including slowing and reversal.
+        if (world.liftLevel && Number.isFinite(world.length)) {
+            this.drawWinchDrum(support.x, railY, unit, world.length);
+        }
+
         // Hanger joins the carriage to the physical rope endpoint.
         ctx.beginPath();
         ctx.moveTo(support.x, railY + 0.16 * unit);
@@ -425,8 +469,37 @@ export class Renderer {
         ctx.restore();
     }
 
+    drawWinchDrum(x, y, scale, length) {
+        const ctx = this.ctx;
+        const radius = .16 * scale;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-length / .16);
+        ctx.fillStyle = "#49382d";
+        ctx.strokeStyle = "#f1cd87";
+        ctx.lineWidth = Math.max(1, .025 * scale);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-radius * .77, 0);
+        ctx.lineTo(radius * .77, 0);
+        ctx.moveTo(0, -radius * .77);
+        ctx.lineTo(0, radius * .77);
+        ctx.stroke();
+        ctx.restore();
+    }
+
     // Assignment 13: a physically calibrated reference, not a gameplay mechanic.
     // camera.scale is canvas logical pixels per meter, including zoom changes.
+    clipChamber() {
+        const { logicalWidth, chamberTopY = 0, groundBandY = this.canvas.logicalHeight } = this.canvas;
+        this.ctx.beginPath();
+        this.ctx.rect(0, chamberTopY, logicalWidth, Math.max(0, groundBandY - chamberTopY));
+        this.ctx.clip();
+    }
+
     drawDistanceScale() {
         const ctx = this.ctx;
         const pixelsPerMeter = this.camera.scale;
@@ -456,7 +529,7 @@ export class Renderer {
         ctx.lineTo(right, top + 7);
         ctx.stroke();
         ctx.fillStyle = "#fff1c8";
-        ctx.font = "bold 14px Arial";
+        ctx.font = '700 14px "Cinzel Decorative", Georgia, serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("1 m", (left + right) / 2, top - 16);
@@ -477,12 +550,18 @@ export class Renderer {
             0, this.canvas.height / this.canvas.logicalHeight,
             0, 0
         );
-        if (world.rope || world.sceneKind === "box") {
+        if (world.liftLevel) {
+            this.drawCachedChamberBackdrop();
+        } else if (world.rope || world.sceneKind === "box") {
             this.drawChamberBackdrop(
                 world.sceneKind === "box" ? world.bounds : null
             );
         }
 
+        if (world.liftLevel) {
+            ctx.save();
+            this.clipChamber();
+        }
         // Draw the walls for scenes that have boundaries.
         if (world.bounds !== null) {
             const bounds = world.bounds;
@@ -548,7 +627,7 @@ export class Renderer {
         }
 
         // Delivery zone: a target region, not a physical wall.
-        if (world.delivery) {
+        if (world.delivery && !world.conservativeMode) {
             const goal = world.delivery;
             const z = goal.zone;
             const corner = camera.toScreen({
@@ -569,15 +648,29 @@ export class Renderer {
             ctx.fillRect(corner.x, corner.y, width, height);
             ctx.setLineDash([6, 4]);
             ctx.strokeRect(corner.x, corner.y, width, height);
+            const centerZone = goal.getCenterZone(world.load.radius);
+            if (centerZone.xMin < centerZone.xMax && centerZone.yMin < centerZone.yMax) {
+                const innerCorner = camera.toScreen({
+                    x: centerZone.xMin,
+                    y: centerZone.yMax,
+                });
+                ctx.setLineDash([]);
+                ctx.strokeStyle = "#e9cb83";
+                ctx.strokeRect(
+                    innerCorner.x,
+                    innerCorner.y,
+                    (centerZone.xMax - centerZone.xMin) * camera.scale,
+                    (centerZone.yMax - centerZone.yMin) * camera.scale
+                );
+            }
             ctx.setLineDash([]);
 
+            ctx.fillStyle = "#173f66";
+            ctx.font = '700 14px "Cinzel Decorative", Georgia, serif';
+            if (!world.craneControlled || goal.inside || goal.won) {
+                ctx.fillText(goal.guidance, corner.x, corner.y - 10);
+            }
             ctx.fillStyle = "#205b25";
-            ctx.font = "14px Arial";
-            ctx.fillText(
-                goal.won ? "Delivered!" : "Delivery zone",
-                corner.x,
-                corner.y - 10
-            );
 
             const progress = goal.heldTime / goal.requiredTime;
             ctx.fillRect(
@@ -588,7 +681,7 @@ export class Renderer {
             );
             if (goal.won) {
                 ctx.fillStyle = "#205b25";
-                ctx.font = "bold 16px Arial";
+                ctx.font = '700 16px "Cinzel Decorative", Georgia, serif';
                 ctx.textAlign = "center";
                 ctx.fillText(
                     "DONE!",
@@ -605,36 +698,71 @@ export class Renderer {
 
             if (world.ropeState !== "broken") {
                 const start = camera.toScreen(world.rope.a.pos);
-                const end = camera.toScreen(world.rope.b.pos);
+                const ropeEnd = world.liftLevel && !world.claw
+                    ? { x: world.load.pos.x, y: world.load.pos.y + world.load.radius + .17 }
+                    : world.rope.b.pos;
+                const end = camera.toScreen(ropeEnd);
 
                 ctx.save();
                 ctx.strokeStyle = "#76552b";
                 ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(start.x, start.y);
-
-                if (world.ropeState === "slack") {
-                    const distance = Math.hypot(
-                        world.load.pos.x - world.anchor.pos.x,
-                        world.load.pos.y - world.anchor.pos.y
-                    );
-
-                    // Visual slack curve; not a simulated massive rope.
-                    const sag = Math.min(
-                        100,
-                        Math.max(12, (world.length - distance) * camera.scale)
-                    );
-
-                    ctx.quadraticCurveTo(
-                        (start.x + end.x) / 2 + sag * 0.35,
-                        (start.y + end.y) / 2 + sag,
-                        end.x,
-                        end.y
-                    );
+                if (world.claw?.sarcophagus) {
+                    for (const side of [-1, 1]) {
+                        const dx = side * world.claw.lineSpacing * camera.scale;
+                        ctx.beginPath();
+                        ctx.moveTo(start.x + dx, start.y);
+                        ctx.lineTo(end.x + dx, end.y);
+                        ctx.stroke();
+                    }
                 } else {
-                    ctx.lineTo(end.x, end.y);
-                }
+                    ctx.beginPath();
+                    ctx.moveTo(start.x, start.y);
 
+                    if (world.ropeState === "slack") {
+                        const distance = Math.hypot(
+                            world.load.pos.x - world.anchor.pos.x,
+                            world.load.pos.y - world.anchor.pos.y
+                        );
+
+                        // Visual slack curve; not a simulated massive rope.
+                        const sag = Math.min(
+                            100,
+                            Math.max(12, (world.length - distance) * camera.scale)
+                        );
+
+                        ctx.quadraticCurveTo(
+                            (start.x + end.x) / 2 + sag * 0.35,
+                            (start.y + end.y) / 2 + sag,
+                            end.x,
+                            end.y
+                        );
+                    } else {
+                        ctx.lineTo(end.x, end.y);
+                    }
+
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+        }
+
+        if (world.liftLevel && !world.claw && world.rope) {
+            const elapsed = world.ropeState === "broken" ? world.time - world.breakTime : 0;
+            if (elapsed < .25) {
+                const eye = camera.toScreen({ x: world.load.pos.x, y: world.load.pos.y + world.load.radius });
+                const unit = camera.scale;
+                const spread = .045 + .14 * Math.min(1, elapsed / .15);
+                ctx.save();
+                ctx.translate(eye.x, eye.y);
+                ctx.scale(unit, unit);
+                ctx.strokeStyle = "#8ccad1";
+                ctx.lineWidth = .043;
+                ctx.beginPath();
+                ctx.moveTo(-spread, .02);
+                ctx.lineTo(-.14, -.10);
+                ctx.lineTo(0, -.17);
+                ctx.lineTo(.14, -.10);
+                ctx.lineTo(spread, .02);
                 ctx.stroke();
                 ctx.restore();
             }
@@ -645,10 +773,11 @@ export class Renderer {
             const screen = camera.toScreen(body.pos);
             const radiusPixels = body.radius * camera.scale;
             if (world.rope && body === world.load) {
+                if (world.claw?.sarcophagus) return;
                 this.drawArtifact(body);
 
                 ctx.fillStyle = "#30271c";
-                ctx.font = "14px Arial";
+                ctx.font = '700 14px "Cinzel Decorative", Georgia, serif';
                 ctx.fillText(
                     "Death mask",
                     screen.x + radiusPixels + 8,
@@ -673,7 +802,7 @@ export class Renderer {
 
             if (body.name) {
                 ctx.fillStyle = "#333";
-                ctx.font = "14px Arial";
+                ctx.font = '700 14px "Cinzel Decorative", Georgia, serif';
                 ctx.fillText(
                     body.name,
                     screen.x + radiusPixels + 8,
@@ -681,6 +810,8 @@ export class Renderer {
                 );
             }
         });
+
+        if (world.liftLevel) ctx.restore();
 
         // Render the measured reference on top of the scene.
         this.drawDistanceScale();

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 278" role="img" aria-labelledby="title">
+<title id="title">Seated Imhotep holding an open scroll</title>
+<defs>
+<linearGradient id="bronze" x2=".95" y2=".32" gradientUnits="objectBoundingBox"><stop stop-color="#7c4727"/><stop offset=".28" stop-color="#dfa566"/><stop offset=".56" stop-color="#b87541"/><stop offset="1" stop-color="#69391f"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0ad"/><stop offset=".45" stop-color="#df9e47"/><stop offset="1" stop-color="#a56530"/></linearGradient>
+</defs>
+<g stroke="#482d22" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#80624a" d="M24 142h108v108H24z"/><path fill="#4e3d39" d="M33 153h90v96H33z"/>
+<path fill="url(#bronze)" d="M49 148h58l7 61-11 43H89l-8-58-5-1-7 59H53l-10-43z"/>
+<path fill="#e0a368" d="M52 246q8-2 18 1l-1 9H46q-3-5 6-10m36 1q8-4 17-1 8 5 6 10H88z"/>
+<path fill="#c4a17d" d="M16 255h124l7 13H9z"/><path fill="#846852" d="M9 268h138v7H9z"/>
+<path fill="#d9b080" d="M43 136h70l-5 89H48z"/><path fill="#9d613d" d="M83 145h22l-1 80H84z"/>
+<path fill="none" stroke="#7c5038" stroke-width="1.2" d="M89 159h12m-12 13h12m-12 13h12m-12 13h12m-12 13h12"/>
+<path fill="url(#bronze)" d="M67 62h22l5 12 21 6 9 17-9 48H41L31 97l10-17 21-6z"/>
+<path fill="#164c61" d="M57 75q21 18 42 0l13 6q-34 33-68 0z"/>
+<path fill="none" stroke="#edb85f" d="M49 81q29 27 58 0m-54-2q25 23 50 0"/>
+<path fill="url(#bronze)" d="M38 82q-17 2-19 26l3 36 12 13 14-8-10-16-1-30m81-21q17 2 19 26l-3 36-12 13-14-8 10-16 1-30"/>
+<path fill="url(#gold)" d="M42 132q36 8 72 0l-3 21q-33 10-66 0z"/><path fill="#edbc72" d="M42 131q-9-2-10 8t11 14l5-3m66-19q9-2 10 8t-11 14l-5-3"/>
+<path fill="url(#bronze)" d="M54 35q-9-2-8 7t9 9l6 11 10 7h14l10-7 6-11q9-2 9-9t-8-7V23H54z"/>
+<path fill="#686164" d="M51 33l-3-13Q48 7 62 4q16-5 32 0 14 3 14 16l-4 13q-24-8-53 0z"/>
+<path stroke="#b9a18a" fill="none" stroke-width="1.1" d="M54 18q5-13 23-13M54 28q23-7 47 0"/>
+<path fill="#fff1be" stroke-width="1.4" d="M58 42q6-6 14 0-7 5-14 0m26 0q6-6 14 0-7 5-14 0"/><path stroke-width="3" d="M65 41v2m25-2v2"/>
+<path fill="none" stroke-width="1.6" d="M58 36q7-4 14-1m12 0q7-3 14 1M78 43l-3 9h6m-11 7q8-4 16 0m-13 3h10M52 139q26 5 52 0"/>
+</g>
+</svg>

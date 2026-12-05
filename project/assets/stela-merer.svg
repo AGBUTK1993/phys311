@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158 232" role="img" aria-labelledby="title">
+<title id="title">Merer-inspired hauling crew pulling a sled</title>
+<defs><g id="worker" stroke="#4b2c20" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#b67644" d="M-6 46 1 65l-18 27-11 1-1-5 17-31-4-10m12 2 11 18 15 16h10v6H18L-5 70l-12-21"/>
+<path fill="#eed4a0" d="M-15 31 1 36l9 21-32 2z"/><path fill="#bf7645" d="M-2 3q10 0 11 9l-3 12 3 12-10 8-14-9 5-13 1-12z"/>
+<path fill="#c5834b" d="M1 10q-3 7 6 13l21 8 3-6-21-13-3-7"/>
+<path fill="#c88c55" d="M1-13q10-2 13 6l-1 6 4 4-4 4q-4 6-12 1l-5-7z"/>
+<path fill="#382d2b" d="M-4 1q-5-15 8-17 11-1 12 8H6L4 1z"/></g></defs>
+<g stroke="#543827" stroke-width="2">
+<path fill="#aa987a" d="M7 116h52l8 60H3z"/><path fill="#caba97" d="M7 116l10-9h52l-10 9z"/><path fill="#7e6f58" d="M59 116l10-9 7 60-9 9z"/>
+<path fill="#a76942" d="M1 177h75l10-7q2 10-9 13H1z"/>
+<path stroke="#d9a85e" stroke-width="3" fill="none" d="M72 170 157 126"/>
+<use href="#worker" transform="translate(95 106) scale(.79)"/>
+<use href="#worker" transform="translate(128 88) scale(.79)"/>
+<path fill="none" stroke="#ba9a66" d="M2 185h153m-145 8h137"/>
+</g></svg>
