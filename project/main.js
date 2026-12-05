@@ -1328,16 +1328,75 @@ scoringTargets.className = "chamber-scoring-targets";
 scoringTargets.hidden = true;
 const scoringTargetTime = document.createElement("span");
 scoringTargets.append(scoringTargetTime);
-for (const text of ["Rope handling · 50 pts", "Swing control · 30 pts", "Time bonus · 20 pts"]) {
-    const line = document.createElement("span");
-    line.textContent = text;
-    scoringTargets.append(line);
+scoringTargetTime.className = "score-target-time";
+
+const scoreHelp = document.createElement("section");
+scoreHelp.id = "chamberScoreHelp";
+scoreHelp.className = "score-help";
+scoreHelp.hidden = true;
+scoreHelp.setAttribute("aria-labelledby", "scoreHelpHeading");
+const scoreHelpHeading = document.createElement("h3");
+scoreHelpHeading.id = "scoreHelpHeading";
+const scoreHelpText = document.createElement("p");
+const closeScoreHelp = document.createElement("button");
+closeScoreHelp.type = "button";
+closeScoreHelp.textContent = "Close";
+scoreHelp.append(scoreHelpHeading, scoreHelpText, closeScoreHelp);
+
+let activeScoreButton = null;
+let scoreHelpWorld = null;
+function dismissScoreHelp(restoreFocus = false) {
+    const previousButton = activeScoreButton;
+    previousButton?.setAttribute("aria-expanded", "false");
+    activeScoreButton = null;
+    scoreHelp.hidden = true;
+    if (restoreFocus) previousButton?.focus({ preventScroll: true });
 }
+closeScoreHelp.addEventListener("click", () => dismissScoreHelp(true));
+
+const scoreCategories = [
+    {
+        key: "tension", label: "Rope handling", max: 50,
+        tip: "This score uses your highest rope tension so far. You keep all 50 points up to 90% of the breaking strength. Use Fine gear and ease into starts, stops, and changes in rope length.",
+    },
+    {
+        key: "swing", label: "Swing control", max: 30,
+        tip: "This score uses your largest swing angle while the rope was taut. You keep all 30 points up to 10° from vertical. Make small trolley adjustments and let the load settle before reversing.",
+    },
+    {
+        key: "time", label: "Time bonus", max: 20,
+        tip: "You keep all 20 points until the target time. After that, the bonus falls as elapsed time increases. Plan the route first and prioritize a clean delivery.",
+    },
+].map(category => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "score-category-button";
+    button.setAttribute("aria-controls", scoreHelp.id);
+    button.setAttribute("aria-expanded", "false");
+    const label = document.createElement("span");
+    label.textContent = category.label;
+    const points = document.createElement("span");
+    button.append(label, points);
+    button.addEventListener("click", () => {
+        const wasOpen = activeScoreButton === button;
+        dismissScoreHelp();
+        if (wasOpen) return;
+        activeScoreButton = button;
+        scoreHelpWorld = world;
+        button.setAttribute("aria-expanded", "true");
+        scoreHelpHeading.textContent = category.label;
+        scoreHelpText.textContent = category.tip;
+        scoreHelp.hidden = false;
+        closeScoreHelp.focus({ preventScroll: true });
+    });
+    scoringTargets.append(button);
+    return { ...category, points };
+});
 const chamberScoreHud = document.createElement("div");
 chamberScoreHud.className = "chamber-score-hud";
 chamberScoreHud.hidden = true;
 chamberScoreHud.append(chamberTimer, scoringTargets);
-chamberLabels.append(chamberBadge, chamberScoreHud);
+chamberLabels.append(chamberBadge, chamberScoreHud, scoreHelp);
 
 const completionActions = document.createElement("div");
 completionActions.className = "chamber-complete-actions";
@@ -1362,7 +1421,10 @@ completionInscription.append(completionMessage, completionScore);
 const awardPortrait = document.createElement("img");
 awardPortrait.className = "stela-award";
 awardPortrait.alt = "";
-completionPanel.append(awardPortrait, completionInscription, completionActions);
+const completionRank = document.createElement("p");
+completionRank.className = "stela-rank";
+completionRank.hidden = true;
+completionPanel.append(completionRank, awardPortrait, completionInscription, completionActions);
 
 function showChamberSelection() {
 
@@ -1404,7 +1466,15 @@ function syncChamberPresentation() {
     chamberScoreHud.hidden = chamberTimer.hidden;
     const targetTime = isLift ? parTimes[world.liftLevel.id] : null;
     scoringTargets.hidden = chamberTimer.hidden || !targetTime;
+    if (!scoreHelp.hidden && (scoringTargets.hidden || scoreHelpWorld !== world ||
+        gameMenu.open)) dismissScoreHelp();
     if (!scoringTargets.hidden) {
+        const grade = attemptMetrics?.score ??
+            (attemptMetrics && scoreDelivery(world.liftLevel.id, attemptMetrics, world.breakStrength));
+        for (const { key, max, points } of scoreCategories) {
+            const value = grade ? `${grade[key].toFixed(1)} / ${max} pts` : `— / ${max} pts`;
+            if (points.textContent !== value) points.textContent = value;
+        }
         const targetLabel = "Target " + formatChamberTime(targetTime).split(".")[0];
         if (scoringTargetTime.textContent !== targetLabel) scoringTargetTime.textContent = targetLabel;
     }
@@ -1445,13 +1515,15 @@ function syncChamberPresentation() {
                 : grade?.percent >= 80 ? ["maat.svg", "Winged Ma’at"]
                 : grade?.percent >= 60 ? ["ptah.svg", "Ptah holding a composite scepter"]
                 : ["merer.svg", "Merer-inspired hauling crew"];
+            completionRank.hidden = !grade;
+            completionRank.textContent = grade?.title ?? "";
             awardPortrait.hidden = !grade;
             if (grade) {
                 awardPortrait.src = new URL("./assets/stela-" + award[0], import.meta.url);
                 awardPortrait.alt = award[1];
             }
             const lines = grade ? [
-                `${grade.percent}% · ${grade.title}`,
+                `Score: ${grade.percent}%`,
                 `Elapsed time: ${formatChamberTime(attemptMetrics.simulatedTime)}`,
                 `Rope handling: ${grade.tension.toFixed(1)} / 50`,
                 `Swing control: ${grade.swing.toFixed(1)} / 30`,
@@ -2510,6 +2582,13 @@ window.addEventListener("DOMContentLoaded", () => {
         if (!inGame) return;
         if (world.readingControls && !["escape", "c"].includes(key) &&
             !controlsPanel.contains(target)) return;
+
+        if (key === "escape" && !scoreHelp.hidden) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            dismissScoreHelp(true);
+            return;
+        }
 
         // Escape works from settings too; letter shortcuts must not
         // interfere with typing or native form-control behavior.

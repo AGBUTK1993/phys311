@@ -1001,7 +1001,7 @@
     height: 95%;
     max-height: calc(100% - var(--chamber-banner-size, 64px) + 20px);
     grid-template-columns: minmax(0, 28%) minmax(0, 1fr);
-    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto;
     gap: calc(var(--unit) * .35) calc(var(--unit) * 1.1);
     padding: calc(var(--unit) * 1.4) calc(var(--unit) * 2) var(--stela-foot);
     background:
@@ -1023,12 +1023,12 @@
     font-size: clamp(.67rem, calc(var(--unit) * 2.25), 2.15rem);
     line-height: 1.32;
 }
-.sandstone-stela :is(h2, .stela-inscription p) {
+.sandstone-stela :is(h2, .stela-rank, .stela-inscription p) {
     color: #ffe2a0;
     text-shadow: none;
 }
 @supports (background-clip: text) {
-    .sandstone-stela :is(h2, .stela-inscription p) {
+    .sandstone-stela :is(h2, .stela-rank, .stela-inscription p) {
         background: var(--gold-lettering);
         background-clip: text;
         color: transparent;
@@ -1043,7 +1043,7 @@
     .game-area .sandstone-stela { width: calc(100% - 20px); }
 }
 @media (prefers-contrast: more) {
-    .sandstone-stela :is(h2, .stela-inscription p) { background: none; color: #fff0b8; }
+    .sandstone-stela :is(h2, .stela-rank, .stela-inscription p) { background: none; color: #fff0b8; }
 }
 
 .game-area .coordinate-overlay[hidden],
@@ -1069,11 +1069,12 @@
     font: 600 clamp(.66rem, 1.15vw, .84rem)/1.22 system-ui, sans-serif;
 }
 .game-area .chamber-scoring-targets[hidden] { display: none; }
-.chamber-scoring-targets span:first-child { color: #ffc976; font-weight: 750; }
+.chamber-scoring-targets > .score-target-time { color: #ffc976; font-weight: 750; }
 .game-area:has(.chamber-scoring-targets:not([hidden])) #energyPanel.game-energy-panel {
     top: calc(var(--chamber-banner-size, 64px) + 102px);
 }
-#gameMenu.papyrus-menu {
+#gameMenu.papyrus-menu,
+.score-help {
     background:
         linear-gradient(90deg, #805331, #f7dea9 2.5%, #cb9a66 5%, #aa754a 7%, #75492d 9%, transparent 12% 88%, #75492d 91%, #aa754a 93%, #cb9a66 95%, #f7dea9 97.5%, #805331),
         url("./assets/papyrus-ink.svg") center top / min(82%, 30rem) auto repeat-y,
@@ -1160,3 +1161,70 @@
     margin-top: calc(var(--unit) * 2.15);
     line-height: 1.08;
 }
+
+.sandstone-stela .stela-rank {
+    grid-column: 1 / -1;
+    text-align: center;
+    margin: 0;
+    font-size: clamp(.8rem, calc(var(--unit) * 2.7), 2.58rem);
+    line-height: 1.2;
+}
+
+.game-area .chamber-score-hud { max-width: min(calc(100vw - 24px), 22rem); }
+.game-area .chamber-scoring-targets { max-width: 100%; }
+.game-area .chamber-scoring-targets .score-category-button {
+    display: flex;
+    justify-content: space-between;
+    gap: .55rem;
+    min-width: 0;
+    padding: .12rem .25rem;
+    border: 0;
+    border-radius: .2rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    pointer-events: auto;
+    cursor: pointer;
+}
+.score-category-button > span:last-child {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.score-category-button:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    outline: 1px solid #e3b870;
+    outline-offset: -1px;
+}
+
+.game-area .chamber-labels:has(.score-help:not([hidden])) {
+    z-index: 11;
+}
+.game-area .chamber-labels > .score-help {
+    position: absolute;
+    top: calc(100% + 7.8rem);
+    left: 0;
+    box-sizing: border-box;
+    width: min(20rem, calc(100vw - 24px));
+    padding: .8rem 2.2rem .9rem;
+    color: #321d13;
+    border-radius: .3rem;
+    box-shadow: 0 5px 14px #2b1a1680;
+    pointer-events: auto;
+    font: 500 .9rem/1.38 system-ui, sans-serif;
+}
+.score-help h3 { margin: 0; font: bold 1.2rem Georgia, serif; }
+.score-help p { margin: .45rem 0 .65rem; }
+.score-help button {
+    color: #fff3d3;
+    background: #633c29;
+    border: 1px solid #9c754b;
+    border-radius: .25rem;
+    padding: .25rem .6rem;
+    cursor: pointer;
+}
+
+.sandstone-stela .stela-rank { grid-row: 2; }
+.sandstone-stela :is(.stela-award, .stela-inscription) { grid-row: 3; }
+.sandstone-stela .stela-award { grid-column: 1; }
+.sandstone-stela .stela-inscription { grid-column: 2; }
+.sandstone-stela .chamber-complete-actions { grid-row: 4; }
