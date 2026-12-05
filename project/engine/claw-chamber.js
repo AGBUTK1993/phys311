@@ -65,7 +65,7 @@ export function installClawChamber(world) {
         rig.tension = (.45 + rig.mass) * 9.81;
         rig.paidOut -= rig.tension / 390;
         rig.jaw = 1;
-        rig.horizontalSpeed = .43;
+        rig.horizontalSpeed = Math.max(.43, world.liftLevel.horizontalJogSpeed ?? 0);
         world.supportHeightMax = maze.maximumAnchorY - offsetY;
         world.minLength = .12;
         world.maxLength = maze.maximumAnchorY - floor;
@@ -161,6 +161,11 @@ export function installClawChamber(world) {
             beforeX + world.load.radius <= pad.right + offsetX;
         rig.cargoFloor = overPad && rig.cargo.y >= floor + pedestalHeight - .001
             ? floor + pedestalHeight : floor;
+        const jog = world.horizontalJog;
+        if (jog) {
+            world.supportTarget = Math.max(jog.min, Math.min(jog.max,
+                rig.anchor.x - offsetX + jog.speed * dt));
+        }
         stepRig(rig, world.supportTarget + offsetX, world.lengthTarget, dt,
             world.supportHeightTarget + offsetY, payoutSpeed);
         if (maze && stopAtMazeWall(rig.hook, beforeHook, hook =>

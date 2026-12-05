@@ -145,6 +145,7 @@ export const LIFT_LEVELS = [
 
     {
         id: "upper-gallery",
+        horizontalJogSpeed: .5,
         name: "4 — Upper gallery",
         hint: "Raise the artifact through the upper opening, lower it for the next opening, then raise it to the delivery zone. The artifact must fit entirely through each opening.",
         startX: -2,
@@ -186,6 +187,7 @@ export const LIFT_LEVELS = [
     },
     {
         id: "claw-labyrinth",
+        horizontalJogSpeed: .5,
         name: "5 — Claw Labyrinth",
         hint: "Move the trolley with A/D and the rail with W/S. U/J adjusts payout. Arm the claw with E. Carry the artifact over the first pier, under the lintel and over the last pier.",
         startX: -2, theta: 0, dampingRate: .35, verticalEnabled: true,
@@ -214,7 +216,8 @@ export const LIFT_LEVELS = [
         ]
     },
     {
-        id: "limestone-passages", name: "7 — Limestone Passages",
+        id: "limestone-passages",
+        horizontalJogSpeed: .5, name: "7 — Limestone Passages",
         hint: "Carry the artifact through the marked entrance and exit, then set it down on the mat.",
         startX: -3, theta: 0, dampingRate: .35, verticalEnabled: true,
         clawTutorial: "reference-maze",
@@ -225,7 +228,8 @@ export const LIFT_LEVELS = [
         zone: { xMin: 3.5, xMax: 4.5, yMin: -1.6, yMax: -1.2 },
     },
     {
-        id: "pedestal-gallery", name: "8 — Pedestal Gallery",
+        id: "pedestal-gallery",
+        horizontalJogSpeed: .5, name: "8 — Pedestal Gallery",
         hint: "Carry the artifact through the limestone maze and release it on the raised blue pedestal.",
         startX: -3, theta: 0, dampingRate: .35, verticalEnabled: true,
         clawTutorial: "reference-maze",

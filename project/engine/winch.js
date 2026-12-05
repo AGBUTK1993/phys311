@@ -94,12 +94,24 @@ export class WinchWorld extends SuspensionWorld {
         // Keep the original fixed-length conservative validation model.
         if (this.conservativeMode) return super.step(dt);
 
-        const ax = clamp(
+        let ax = clamp(
             2 * (this.supportTarget - this.anchor.pos.x) -
             3 * this.anchor.vel.x,
             -0.8,
             0.8
         );
+
+        if (this.horizontalJog) {
+            const { speed, min, max } = this.horizontalJog;
+            const position = this.anchor.pos.x;
+            const accelerationLimit = 1.6;
+            const distance = Math.max(0, speed < 0 ? position - min : max - position);
+            const brakingSpeed = Math.sqrt(2 * accelerationLimit * distance);
+            const targetSpeed = Math.sign(speed) * Math.min(Math.abs(speed), brakingSpeed);
+            ax = clamp((targetSpeed - this.anchor.vel.x) / dt,
+                -accelerationLimit, accelerationLimit);
+            this.supportTarget = position;
+        }
 
         this.supportHeightTarget = clamp(
             this.supportHeightTarget,

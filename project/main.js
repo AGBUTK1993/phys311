@@ -1693,6 +1693,7 @@ supportTargetInput.addEventListener("input", () => {
         world.stoppedForSlack
     ) return;
 
+    world.horizontalJog = null;
     world.supportTarget = Number(supportTargetInput.value);
     supportTargetValue.textContent =
         world.supportTarget.toFixed(1) + " m";
@@ -2244,8 +2245,29 @@ window.addEventListener("DOMContentLoaded", () => {
         "w", "s", "ArrowUp", "ArrowDown",
     ]);
 
+    function updateHorizontalJog() {
+        const speed = world?.liftLevel?.horizontalJogSpeed;
+        if (!speed || !world.anchor || world.conservativeMode) return;
+
+        const left = heldSupportKeys.has("a") || heldSupportKeys.has("ArrowLeft") ||
+            heldSupportKeys.has("touch-left");
+        const right = heldSupportKeys.has("d") || heldSupportKeys.has("ArrowRight") ||
+            heldSupportKeys.has("touch-right");
+        const direction = Number(right) - Number(left);
+        if ((direction || world.horizontalJog) && world.horizontalJog?.speed !== direction * speed) {
+            world.horizontalJog = {
+                speed: direction * speed,
+                min: world.supportXMin ?? -3,
+                max: world.supportXMax ?? 3,
+            };
+            world.supportTarget = world.anchor.pos.x;
+            if (direction) world.craneControlled = true;
+        }
+    }
+
     function clearSupportKeys() {
         heldSupportKeys.clear();
+        updateHorizontalJog();
     }
 
     const touchMovement = document.createElement("div");
@@ -2287,11 +2309,13 @@ window.addEventListener("DOMContentLoaded", () => {
             activePointer = event.pointerId;
             button.setPointerCapture(event.pointerId);
             heldSupportKeys.add(token);
+            if (!vertical) updateHorizontalJog();
         });
 
         function release(event) {
             if (event.pointerId !== activePointer) return;
             heldSupportKeys.delete(token);
+            if (!vertical) updateHorizontalJog();
             activePointer = null;
         }
 
@@ -2807,13 +2831,17 @@ window.addEventListener("DOMContentLoaded", () => {
         ) return;
 
         // Ignore auto-repeat after a focus change or pause.
-        if (!event.repeat) heldSupportKeys.add(key);
+        if (!event.repeat) {
+            heldSupportKeys.add(key);
+            if (horizontalKeys.has(key)) updateHorizontalJog();
+        }
     }, { capture: true });
 
     window.addEventListener("keyup", event => {
         const key = movementKey(event);
 
         heldSupportKeys.delete(key);
+        if (horizontalKeys.has(key)) updateHorizontalJog();
     }, { capture: true });
 
     canvas.addEventListener("blur", clearSupportKeys);
@@ -2935,7 +2963,13 @@ window.addEventListener("DOMContentLoaded", () => {
                 );
             }
 
-            if (direction !== 0) {
+            if (world.liftLevel?.horizontalJogSpeed) {
+                if (world.horizontalJog) {
+                    supportTargetInput.value = String(world.anchor.pos.x);
+                    const text = world.anchor.pos.x.toFixed(1) + " m";
+                    if (supportTargetValue.textContent !== text) supportTargetValue.textContent = text;
+                }
+            } else if (direction !== 0) {
                 const minimum = Number(supportTargetInput.min);
                 const maximum = Number(supportTargetInput.max);
 
