@@ -960,6 +960,7 @@
 }
 .chamber-score-hud {
     position: absolute;
+    z-index: 0;
     top: calc(100% + 8px);
     left: 0;
     display: inline-flex;
@@ -1059,14 +1060,16 @@
 }
 .game-area .chamber-scoring-targets {
     display: grid;
-    gap: .14rem;
+    grid-auto-rows: 1.1rem;
+    align-content: start;
+    gap: 0;
     width: max-content;
     max-width: min(100%, 15rem);
-    padding: .42rem .6rem;
+    padding: .22rem .6rem;
     border-left: 1px solid #e3b870;
     background: #203f40;
     color: #fff0c7;
-    font: 600 clamp(.66rem, 1.15vw, .84rem)/1.22 system-ui, sans-serif;
+    font: 600 clamp(.66rem, 1.15vw, .84rem)/1.15 system-ui, sans-serif;
 }
 .game-area .chamber-scoring-targets[hidden] { display: none; }
 .chamber-scoring-targets > .score-target-time { color: #ffc976; font-weight: 750; }
@@ -1174,10 +1177,14 @@
 .game-area .chamber-scoring-targets { max-width: 100%; }
 .game-area .chamber-scoring-targets .score-category-button {
     display: flex;
+    align-items: center;
+    box-sizing: border-box;
     justify-content: space-between;
     gap: .55rem;
     min-width: 0;
-    padding: .12rem .25rem;
+    min-height: 0;
+    margin: 0;
+    padding: .04rem .25rem;
     border: 0;
     border-radius: .2rem;
     background: transparent;
@@ -1201,7 +1208,8 @@
 }
 .game-area .chamber-labels > .score-help {
     position: absolute;
-    top: calc(100% + 7.8rem);
+    top: calc(100% + 8px);
+    z-index: 1;
     left: 0;
     box-sizing: border-box;
     width: min(20rem, calc(100vw - 24px));

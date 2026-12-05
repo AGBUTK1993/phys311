@@ -1371,6 +1371,10 @@ const scoreCategories = [
     const button = document.createElement("button");
     button.type = "button";
     button.className = "score-category-button";
+    // Override the standard game button minimum for these inline score rows.
+    button.style.setProperty("min-height", "0", "important");
+    button.style.setProperty("height", "1.1rem", "important");
+    button.style.setProperty("padding-block", "0", "important");
     button.setAttribute("aria-controls", scoreHelp.id);
     button.setAttribute("aria-expanded", "false");
     const label = document.createElement("span");
